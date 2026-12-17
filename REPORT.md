@@ -26,3 +26,27 @@
 Removed unused Jest DOM due to its Vitest peer mismatch and moved off deprecated ESLint 9 to 10. Split the SQL fixture out of a PowerShell quoting failure. Flyway 11.7.2 warned about PostgreSQL 18, so pinned 11.20.3 and repeated verification without the warning.
 
 No business logic is present to measure against the 80% business coverage target yet. This is a development foundation. No persistent database provisioned, accounts connected, paid services activated, deployment or license applied. Packages came from public Maven Central and npm. The next milestone is authentication and user management, with real email delivery gated on authorization.
+
+# Milestone 2 · Local authentication and user management
+
+17 December 2026 · Git tag `milestone-2`. See `git diff --stat milestone-1 milestone-2` for the file inventory.
+
+## Changes
+
+Spring Security resource server, auth and user packages, common problem responses, two profiles and Flyway V2. New React routes, account service, security panel, photo cropping and data export. Updated Vite proxy, smoke script, test suites, architecture, security, roadmap, acceptance criteria, learning guide and local identity walkthrough.
+
+The implementation uses parameterized JDBC transactions for PostgreSQL locking and token consumption. The local outbox permits testing without any provider. Production delivery fails closed. See SECURITY.md for operational limits.
+
+## Verification
+
+| Check | Observed |
+| --- | --- |
+| mvn -f backend/pom.xml -B -ntp clean verify | 4 tests passed with zero skips. Executable 0.2.0 JAR built. |
+| scripts/smoke.ps1 with PostgreSQL 18 and IdentityIT | 5 integration tests passed with zero skips. Flyway V1/V2, SQL constraints, CSRF, role restrictions, replay, expiry, recovery, revocation, owner isolation, avatar validation, export, email and password changes, deletion and health checks passed. |
+| JaCoCo after the integration run | 288/299 backend lines, 69/70 IdentityService and 26/27 ProfileService. |
+| npm run lint, npm test, npm run build | Lint passed. 12 tests passed. 108/129 lines covered across pages, components and services. Vite production build succeeded. |
+| npm run e2e through smoke script | 5 Edge tests passed, including the mobile and desktop account journey plus existing status tests. Inspected mobile sign-in and desktop profile screenshots. Test servers stopped. |
+
+Initial redirected pg_ctl output stalled the first run. Stopped the isolated instance and reran directly. The recovery test initially filled a field during navigation. Waiting for the mounted form and asserting its value fixed the race. Removed an unused test import and repeated lint and builds. A version edit briefly affected two transitive lock entries. Restored both and verified the lockfile diff.
+
+External email, cloud accounts, public deployment, a full security audit and production signing-key management remain outside this local milestone. No paid services or external account access. Next is M3, core backend modules.

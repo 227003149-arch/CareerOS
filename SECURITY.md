@@ -1,9 +1,18 @@
-# Security posture
+# Security posture · local development
 
-The local server binds to loopback. Spring Security permits GET health with hidden details and local OpenAPI assets. Other paths are denied. Sessions are stateless, CSRF checks remain enabled and cross-origin access is not granted. No generated login, JWT issuer or user-facing account endpoints exist yet. The production profile disables API docs and requires explicit database configuration. Do not expose this build publicly.
+The local API listens on loopback. Keep it private. Production requires TLS, a reviewed proxy, managed signing keys, real delivery, distributed abuse controls and operating procedures before exposure. No provider is configured. The development outbox grants access to any local test account, so use only synthetic data and a private user directory. Never publish or sync it. Expired files are removed on subsequent delivery. Delete stale files from your own local inbox when finished.
 
-Use environment injection, dedicated DB credentials and synthetic test data. Never put secrets in Vite variables, source, browser logs, Git or chat. Keep real credentials outside synced folders. If exposed, revoke and rotate, invalidate related sessions, inspect access records and coordinate remediation before publishing.
+## Controls
 
-M2 must add adaptive password hashing, strict token validation, refresh rotation, rate limits, ownership and account lifecycle tests. Later gates include private storage, consent, document isolation and provider review. Dependency audit results apply only to the checked versions. No production security certification is implied.
+- Public routes are limited to aggregate health, local documentation, CSRF bootstrap and named authentication operations. Other requests require a signed principal or are denied. The admin check requires ADMIN. Profile queries always use the JWT subject. Cross-origin access is not enabled.
+- Passwords are 12–128 characters at creation. Spring PBKDF2 uses HMAC-SHA256, a fresh 16-byte salt and 600,000 iterations. Login runs the hash check even for unknown email. Identity changes and deletion require the current password.
+- JWTs carry subject, session, issuer, audience, role and a ten-minute expiry. HS256 uses a fresh 256-bit server key at boot. Restart invalidates access tokens. Each request checks live status, current role and session in PostgreSQL. The browser keeps access tokens only in memory. Invalid signatures, expired sessions and stale roles fail.
+- Refresh cookies are HttpOnly, SameSite Strict and scoped to /api/v1/auth. Secure is enabled outside the loopback local profile. Rotation keeps token digests under an absolute seven-day session. Reuse revokes the family. Sign-out ends the session. Credential changes revoke all sessions and action tokens. Expired sessions are pruned on login.
+- Verification, reset and address-change codes are single-use, purpose-bound and valid for 20 minutes. A replacement invalidates its predecessor. The database stores only digests. Local delivery writes the plaintext code to the test outbox. This simulates possession and cannot verify ownership of an actual mailbox.
+- Anonymous and cookie-backed writes use Spring CSRF with an HttpOnly cookie and masked header obtained from GET /api/v1/auth/csrf. The SPA sends the header on all writes. Bearer authentication never relies on the refresh cookie for profile access.
+- A bounded in-memory limiter applies per source address per minute, 90 API writes and 20 password or profile operations. It rejects oversized or chunked writes. Behind Vite, clients can share a limit. This single-process control resets on restart. Add per-account backoff and trusted proxy handling before deployment.
+- Profile avatars are client-cropped and server-decoded PNG thumbnails. HTTPS links are validated as data and never fetched. Sensitive request bodies must stay out of logs. Use private environment injection. No provider keys belong in the SPA.
 
-Report vulnerabilities privately to the project owner with affected version, minimal synthetic reproduction and expected impact. No public reporting channel has been configured.
+Design references include [OWASP password storage](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html), [OWASP recovery](https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html) and [refresh token rotation](https://www.rfc-editor.org/rfc/rfc9700.html#section-4.14).
+
+Report issues privately to the owner with a synthetic reproduction. If credentials are exposed, revoke and rotate them, invalidate affected sessions and review access before release. No public reporting channel or production security certification exists.

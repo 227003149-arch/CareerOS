@@ -1,0 +1,45 @@
+.account-shell {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: clamp(1rem, 5vw, 4rem);
+  background: #eef3ed;
+  color: #143935;
+}
+.auth-card,.profile-card {
+  background: white;
+  box-shadow: 0 12px 40px #133c340d;
+  width: min(100%, 920px);
+  border-radius: 26px;
+  overflow: hidden;
+}
+.auth-card {display:grid}
+.auth-card aside {
+  color:white;
+  padding:clamp(1.4rem,4vw,3rem);
+  background: #14443f;
+}
+@media(min-width: 640px) {
+  .auth-card {grid-template-columns: 44% 56%}
+  .auth-card aside {
+    min-height: 530px;
+    background: url('/horizon.svg') center bottom / auto 34% no-repeat, #14443f;
+  }
+  .auth-card aside div {margin-top: 4rem}
+}
+.account-shell h1 {font-weight:700;font-size:clamp(1.7rem,4vw,2.1rem);letter-spacing:-.04em;margin-bottom:.65rem}
+.account-shell form {display:grid;gap:1.2rem;margin-top:1.5rem}
+.account-shell label {display:grid;gap:.4rem;font-size:.9rem;font-weight:600;min-width:0}
+.account-shell input {min-width:0;width:100%;font-size:1rem;font-weight:400;border:1px solid #bacac5;border-radius:10px;padding:.72rem}
+.account-shell input:focus {outline:2px solid #09796c}
+.account-shell button {display:flex;align-items:center;justify-content:center;gap:.6rem;background:#164e47;color:white;border-radius:10px;padding:.8rem 1rem;font-weight:600;cursor:pointer}
+.account-shell button:hover {background:#0a665b}
+.account-shell button:disabled {opacity:.6}
+.account-shell a,.account-link {font-size:.9rem;color:#09675c;text-decoration:underline;text-underline-offset:3px}
+.account-shell .hint,.account-shell small {color:#47645e;font-weight:400;font-size:.86rem;overflow-wrap:anywhere}
+.account-shell [role=alert] {color:#a22c22}
+.account-shell .danger {background:#912929}
+.profile-card {padding:clamp(1rem,4vw,3rem);overflow:visible;min-width:0}
+.profile {grid-template-columns:minmax(0,1fr)}
+.profile fieldset {min-width:0}
+.notice {position:sticky;bottom:10px;margin-top:1rem;padding:1rem;background:#ecf6ee;border:1px solid #9cbab0;border-radius:12px}

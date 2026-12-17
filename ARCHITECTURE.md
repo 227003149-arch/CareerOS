@@ -17,9 +17,17 @@ sequenceDiagram
   API-->>View: Aggregate status only
 ```
 
-React Router selects the status page or fallback. Components render state, services use Axios, Tailwind provides styling and Lucide supplies icons. A timeout, malformed body or failed request yields a retry action. Vite proxies only the exact health path. Production will need same-origin routing. Actuator is operational infrastructure outside the business API.
+React Router selects the status page or fallback. Components render state, services use Axios, Tailwind provides styling and Lucide supplies icons. A timeout, malformed body or failed request yields a retry action. Vite proxies the exact health path and /api/v1/. Production will need same-origin routing. Actuator is operational infrastructure outside the business API.
 
 Spring Boot 3.5 and Springdoc 2.8 run together under Java 21 with JUnit 5. Local native PostgreSQL tests exercise the actual engine without depending on registry accounts. Testcontainers and pgvector follow when vector queries need them. Maven manages aligned versions and npm locks the frontend tree.
+
+## Identity implementation
+
+[API contract](docs/IDENTITY.md) · [Controls](SECURITY.md)
+
+React Hook Form submits authentication requests through the account service. Protected profile loads renew the cookie session when needed. Web Locks serialize refresh requests across supporting browser tabs. The client checks the renewed subject before retrying an update. Authorization stays on the server.
+
+Spring Security validates JWTs and session state before the controller. IdentityService locks the user row for token consumption, rotation and credential changes. The transaction commits replay revocation before the controller returns 401. ProfileService validates links and re-encodes a small cropped avatar. The identity repositories use parameterized Spring JdbcClient for PostgreSQL row locks, returning clauses and explicit owner filters. Spring Data JPA and Hibernate remain configured for later domain models. No ORM validation is claimed for these JDBC tables.
 
 ## Planned business request lifecycle
 

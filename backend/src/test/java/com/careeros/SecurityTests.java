@@ -10,9 +10,10 @@ import org.springframework.test.web.servlet.MockMvc;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@WebMvcTest(properties = "spring.profiles.active=prod")
+@WebMvcTest(controllers = SecurityTests.class, properties = "spring.profiles.active=prod")
 @Import(SecurityConfig.class)
 class SecurityTests {
+    @org.springframework.test.context.bean.override.mockito.MockitoBean com.careeros.security.AccessTokens tokens;
     @Autowired MockMvc mvc;
 
     @Test

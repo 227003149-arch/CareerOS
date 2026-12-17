@@ -27,7 +27,7 @@ export default function Status() {
           <ArrowUpRight aria-hidden className="rounded-xl bg-teal-900 p-1 text-white size-9" />
           CareerOS
         </div>
-        <span className="text-sm">System status</span>
+        <a className="account-link" href="/login">Sign in</a>
       </header>
       <section className="overflow-hidden rounded-3xl bg-white shadow-lg shadow-teal-950/5 border border-black/10">
         <img src="/horizon.svg" alt="" className="w-full object-cover h-40 sm:h-56" />

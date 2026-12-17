@@ -16,3 +16,4 @@
 *.iml
 .local/
 .DS_Store
+*.code

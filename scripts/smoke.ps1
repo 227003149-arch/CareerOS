@@ -13,7 +13,8 @@ $env:DB_URL = 'jdbc:postgresql://127.0.0.1:15432/postgres'
 $env:SPRING_PROFILES_ACTIVE = 'local'
 $env:PORT = '18080'
 $env:API_TARGET = 'http://127.0.0.1:18080'
-$jar = (Get-Item "$root/backend/target/careeros-*.jar").FullName
+$jar = (Get-Item "$root/backend/target/careeros-0.2.0.jar").FullName
+$env:CAREEROS_OUTBOX = Join-Path $work "outbox"
 $pgStarted = $false
 $api = $null
 Push-Location "$root/frontend"
@@ -23,6 +24,7 @@ try {
     Remove-Item -LiteralPath "$work/password"
     pg_ctl -D "$work/data" -l "$work/database.log" -o "-p 15432 -h 127.0.0.1" -w start
     $pgStarted = $true
+    mvn.cmd -B -ntp -f "$root/backend/pom.xml" "-Dtest=IdentityIT" test jacoco:report *> "$work/integration.log"
     $api = Start-Process java -ArgumentList "-jar `"$jar`"" -WindowStyle Hidden -PassThru -RedirectStandardOutput "$work/api.log" -RedirectStandardError "$work/error.log"
     $ready = $false
     for ($i=0; $i -lt 90; $i++) {

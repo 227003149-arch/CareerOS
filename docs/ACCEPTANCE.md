@@ -1,6 +1,6 @@
 # Acceptance criteria
 
-[Product specification](../REQUIREMENTS.md) lists every field, status and page. The following checks define release gates. Each workflow requires a happy path and a failure test. Only M1 is implemented.
+[Product specification](../REQUIREMENTS.md) lists every field, status and page. The following checks define release gates. Each workflow requires a happy path and a failure test. M1 and local M2 are implemented. Real mailbox delivery awaits provider approval.
 
 | Scope | Observable result |
 | --- | --- |
