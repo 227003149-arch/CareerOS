@@ -1,0 +1,39 @@
+# CareerOS
+
+A career workspace for job seekers. Milestone 1 provides the working connection from a React status page to a Spring Boot API backed by PostgreSQL. The status button checks the real service. Accounts, trackers and AI features are scheduled in [the roadmap](ROADMAP.md).
+
+## Quick verification on Windows
+
+Use Java 21, Maven 3.9, Node 24 LTS, npm 11, PowerShell 7.4+, PostgreSQL 18 binaries and Edge. From the repository root run these commands in PowerShell.
+
+```powershell
+mvn -f backend/pom.xml clean verify
+Push-Location frontend
+npm ci
+npm run lint
+npm test
+npm run build
+Pop-Location
+pwsh -NoProfile -File scripts/smoke.ps1
+```
+
+If pwsh is unavailable on PATH, run the smoke script in a fresh PowerShell 7.4+ session. Override -PgBin for a different PostgreSQL bin folder. The script uses ports 15432, 18080 and 15173 on loopback. It creates a separate SCRAM cluster under backend/target, checks SQL, health, access controls and OpenAPI, runs Playwright and stops its own servers. The next Maven clean clears test files. Do not run clean while testing. Reports are under backend/target/site/jacoco, frontend/coverage and frontend/test-results.
+
+## Run interactively
+
+Use a dedicated empty local database and a non-superuser owner. For a new setup, these commands prompt privately for passwords. Skip creation for an existing dedicated database. Do not target a shared or production database.
+
+```powershell
+createuser -U postgres -P careeros
+createdb -U postgres -O careeros careeros
+$env:DB_PASSWORD = Read-Host 'Local careeros role password' -MaskInput
+mvn -f backend/pom.xml spring-boot:run
+```
+
+In another terminal run `cd frontend`, then `npm run dev`. Visit [the workspace](http://127.0.0.1:5173), [health](http://127.0.0.1:8080/actuator/health) or [local Swagger UI](http://127.0.0.1:8080/swagger-ui/index.html). Stop each process with Ctrl+C and close the terminal to clear the process environment.
+
+[.env.example](.env.example) documents process variables. The backend does not load dotenv files. Local defaults use DB_USER=careeros, DB_URL pointing to careeros on 5432, PORT=8080 and a matching Vite API_TARGET. Set these in the relevant shells when changing ports. Only the development server proxies health. Leave secrets out of frontend settings. SPRING_PROFILES_ACTIVE=prod requires explicit database settings and disables docs. Flyway runs on startup.
+
+## Delivery boundaries
+
+Local native execution is supported. Container builds and Compose with pgvector on host port 5433 are planned for M10. No Dockerfiles, workflows, public URLs, license or external integrations yet. Before deployment, verify provider terms and approval, provision TLS and secrets, route the SPA and API through a trusted origin, run migrations and gated CI, then check health and ownership in staging. See [architecture](ARCHITECTURE.md), [security](SECURITY.md) and [verification history](REPORT.md).

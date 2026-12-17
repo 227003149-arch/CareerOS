@@ -1,0 +1,9 @@
+@import "tailwindcss";
+
+body { background: #f5f6f0; color: #123835; }
+.online { color: #047857; }
+.offline { color: #b53720; }
+@media (prefers-reduced-motion: no-preference) {
+  .pending { animation: spin 1.2s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+}
