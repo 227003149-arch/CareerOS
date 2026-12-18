@@ -41,7 +41,10 @@ public class SecurityConfig {
                     "/api/v1/auth/resend","/api/v1/auth/forgot","/api/v1/auth/reset",
                     "/api/v1/auth/confirm-email").permitAll();
                 auth.requestMatchers("/api/v1/admin/access").hasRole("ADMIN");
-                auth.requestMatchers("/api/v1/me","/api/v1/me/**").hasAnyRole("USER","ADMIN");
+                auth.requestMatchers("/api/v1/me","/api/v1/me/**",
+                    "/api/v1/applications/**", "/api/v1/interviews/**", "/api/v1/skills/**",
+                    "/api/v1/goals/**", "/api/v1/resumes/**", "/api/v1/dashboard",
+                    "/api/v1/notifications/**").hasAnyRole("USER","ADMIN");
                 if (docsEnabled) {
                     auth.requestMatchers(HttpMethod.GET, "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll();
                 }

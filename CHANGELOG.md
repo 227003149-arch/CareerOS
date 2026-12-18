@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0 · 2026-12-18
+
+- Added owner-scoped application, interview, skill and goal APIs with history, milestones and calendar filtering.
+- Added versioned private local résumé storage, authenticated signed downloads, PDF text extraction, quotas and deletion cleanup.
+- Added live dashboard queries, in-app reminders, account events, notification preferences and a broader personal export.
+- Added Flyway V3 and V4, API documentation, PostgreSQL integration checks and a Playwright HTTP journey through Vite.
+
 ## 0.2.0 · 2026-12-17
 
 - Added local identity flows, owner-scoped profile management, avatar processing, data export and account deletion.

@@ -2,6 +2,7 @@ package com.careeros.auth;
 
 import com.careeros.security.AccessTokens;
 import java.util.*;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -15,9 +16,12 @@ public class IdentityService {
     private final PasswordEncoder passwords;
     private final Delivery delivery;
     private final AccessTokens access;
+    private final ApplicationEventPublisher events;
     private final String dummy;
 
-    IdentityService(IdentityStore store, PasswordEncoder passwords, Delivery delivery, AccessTokens access) {
+    IdentityService(IdentityStore store, PasswordEncoder passwords, Delivery delivery, AccessTokens access,
+                    ApplicationEventPublisher events) {
+        this.events=events;
         this.store=store;
         this.passwords=passwords;
         this.delivery=delivery;
@@ -62,10 +66,13 @@ public class IdentityService {
         var action=store.consume(digest);
         if (purpose.equals("verify") && account.status().equals("PENDING")) {
             store.activate(account.id());
+            events.publishEvent(new AccountEvent(account.id(),"Email verified."));
         } else if (purpose.equals("reset") && account.status().equals("ACTIVE")) {
             store.password(account.id(),passwords.encode(password));
+            events.publishEvent(new AccountEvent(account.id(),"Password reset. All sessions ended."));
         } else if (purpose.equals("email") && account.status().equals("ACTIVE")) {
             store.email(account.id(),action.newEmail());
+            events.publishEvent(new AccountEvent(account.id(),"Email address changed. All sessions ended."));
         } else throw invalid();
     }
 
@@ -119,6 +126,7 @@ public class IdentityService {
     public void changePassword(UUID id, String current, String password) {
         confirm(id,current);
         store.password(id,passwords.encode(password));
+        events.publishEvent(new AccountEvent(id,"Password changed. All sessions ended."));
     }
 
     public void delete(UUID id, String current) {

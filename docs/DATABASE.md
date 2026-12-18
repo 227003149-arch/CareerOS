@@ -1,6 +1,6 @@
 # PostgreSQL design
 
-M2 adds user_profiles, sessions, refresh_tokens and action_tokens to users and Flyway history. [V2](../backend/src/main/resources/db/migration/V2__identity.sql) defines the implemented constraints. Profiles share the user primary key. Each session is a refresh family. Its child tokens use digests as keys. Action codes are replaced per user and purpose and deleted on use. [V1](../backend/src/main/resources/db/migration/V1__create_users.sql) is authoritative. The remaining relationships are the target design. Every independent row has a UUID primary key and creation timestamp. Mutable rows track updated_at. Use timestamptz for instants, date for calendar deadlines and an IANA zone for scheduled local events. Fields are required except where marked optional. Index all referencing keys.
+M2 adds user_profiles, sessions, refresh_tokens and action_tokens to users and Flyway history. [V2](../backend/src/main/resources/db/migration/V2__identity.sql) defines the implemented constraints. Profiles share the user primary key. Each session is a refresh family. Its child tokens use digests as keys. Action codes are replaced per user and purpose and deleted on use. [V1](../backend/src/main/resources/db/migration/V1__create_users.sql) is authoritative. [V3](../backend/src/main/resources/db/migration/V3__career_workspace.sql) adds tracking, interviews, skill links and roles, goal milestones, résumé versions, deletion queue, inbox and preferences. [V4](../backend/src/main/resources/db/migration/V4__workspace_views.sql) defines the read views for deadlines and recent activity. Jobs, AI, community and moderation remain planned. Every independent row has a UUID primary key and creation timestamp. Mutable rows track updated_at. Use timestamptz for instants, date for calendar deadlines and an IANA zone for scheduled local events. Fields are required except where marked optional. Index all referencing keys.
 
 ```mermaid
 erDiagram
@@ -11,9 +11,12 @@ erDiagram
   USERS ||--o{ JOB_APPLICATIONS : tracks
   JOB_APPLICATIONS ||--o{ APPLICATION_STATUS_HISTORY : records
   JOB_APPLICATIONS ||--o{ INTERVIEWS : schedules
-  USERS ||--o{ RESUMES : owns
+  USERS ||--o{ RESUME_SERIES : owns
+  RESUME_SERIES ||--o{ RESUMES : versions
   RESUMES |o--o{ JOB_APPLICATIONS : attached
   USERS ||--o{ SKILLS : studies
+  SKILLS ||--o{ SKILL_RESOURCES : links
+  SKILLS ||--o{ SKILL_ROLES : required_for
   USERS ||--o{ CAREER_GOALS : sets
   CAREER_GOALS ||--o{ GOAL_MILESTONES : contains
   USERS ||--o{ SAVED_JOBS : saves
@@ -29,7 +32,7 @@ erDiagram
   DOCUMENT_SOURCES ||--o{ DOCUMENT_EMBEDDINGS : chunks
   USERS ||--o{ AI_USAGE : consumes
   USERS ||--o{ NOTIFICATIONS : receives
-  USERS ||--o{ NOTIFICATION_PREFERENCES : selects
+  USERS ||--o| NOTIFICATION_PREFERENCES : selects
   USERS ||--o{ COMMUNITY_POSTS : publishes
   COMMUNITY_POSTS ||--o{ COMMUNITY_COMMENTS : receives
   COMMUNITY_POSTS ||--o{ COMMUNITY_LIKES : receives
@@ -42,12 +45,12 @@ erDiagram
 | Group | Design |
 | --- | --- |
 | Identity | users.email unique on lower(email), role and status checks. Profiles use user_id as PK/FK. Separate private education and profile links from opt-in public fields. Refresh digests track usage. Session expiry is absolute and revocation deletes the family. Verification, address change and reset share action_tokens with purpose, unique digest and expiry. Redeem atomically by purpose. |
-| Tracking | job_applications stores owner, company, title, status, dates, optional salary range and resume. Index (user_id,status,updated_at,id). Append status changes in the same transaction. interviews links by application and stores round, starts_at, zone and outcome. Index (user_id,starts_at). |
-| Resumes | Immutable version rows with unique (user_id,series_id,version), unique private object key, MIME, size, checksum and a partial unique default per user. No file bytes. Composite FKs on (user_id,id) prevent attachments across owners. Unlink before deletion. |
+| Tracking | job_applications stores owner, company, title, status, dates, optional salary text and resume. Index (user_id,status,updated_at,id). Append status changes in the same transaction. interviews links by application and stores round, starts_at, zone and outcome. Index (user_id,starts_at). |
+| Resumes | Immutable PDF content, editable names and defaults. The UUID identifies the private object. A series counter assigns never-reused version numbers within each series. Unique (user_id,series_id,version), size, SHA-256 checksum and a partial unique default per user. No file bytes. Composite FKs on (user_id,id) prevent attachments across owners. Unlink before deletion. |
 | Learning | skills unique per owner and normalized name. Store proficiency, learning state and progress constrained to 0–100. Child resources reference skill. Goals have priority, deadline and ordered milestones. Roadmap items unique by (roadmap_id,position). |
 | Jobs | Listings keyed by source and external ID, private imports scoped to owner. saved_jobs unique per owner/listing. Keep application snapshot when a listing expires. |
 | AI | Analysis references resume version, model, method and validated output. Questions/messages unique per session and sequence. Explicit owner-scoped source links, version, model, chunk ordinal and vector. Choose dimensions with embedding provider. Index owner and source before similarity tuning. Usage uniquely keyed by owner, UTC day and operation with atomic quota reservation. |
-| Messaging | Preferences keyed by owner, event type and channel. Deduplicate notifications by owner and event key. Index unread by user and creation time. |
+| Messaging | One preference row per owner with an IANA zone and one switch per in-app category. Deduplicate notifications by owner and event key. Index unread by user and creation time. |
 | Community | Author FKs on posts and comments. Likes unique per user/post. Reports require exactly one post or comment FK, reporter and moderation state. Audit records retain action, timestamp and pseudonymous target with nullable actor. |
 
-Cascade disposable children such as tokens and chunks. Restrict cross-feature deletion until references are safely detached. For account deletion revoke access, remove private objects with idempotent retries, then purge owned rows and anonymize retained audit records. Never cascade from a shared listing to application history. Validate deletion, pagination and cross-user isolation with real PostgreSQL fixtures per module.
+Cascade disposable children such as tokens and chunks. Restrict cross-feature deletion until references are safely detached. Deleting an account cascades to workspace rows. The deletion trigger queues every removed PDF key in the same transaction. An idempotent local worker removes the physical file after commit and retries on later ticks. No access is possible through the API once metadata is deleted. Never cascade from a shared listing to application history. Validate deletion, pagination and cross-user isolation with real PostgreSQL fixtures per module.

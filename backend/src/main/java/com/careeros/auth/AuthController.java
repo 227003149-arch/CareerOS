@@ -93,23 +93,27 @@ public class AuthController {
         cookie(response,"");
     }
 
+    @io.swagger.v3.oas.annotations.security.SecurityRequirement(name = "accessToken")
     @PostMapping("/me/email")
     void email(@AuthenticationPrincipal Jwt user,@Valid @RequestBody Login body) {
         service.changeEmail(UUID.fromString(user.getSubject()),body.password(),body.email());
     }
 
+    @io.swagger.v3.oas.annotations.security.SecurityRequirement(name = "accessToken")
     @PostMapping("/me/password")
     void password(@AuthenticationPrincipal Jwt user,@Valid @RequestBody Change body,HttpServletResponse response) {
         service.changePassword(UUID.fromString(user.getSubject()),body.current(),body.password());
         cookie(response,"");
     }
 
+    @io.swagger.v3.oas.annotations.security.SecurityRequirement(name = "accessToken")
     @DeleteMapping("/me")
     void delete(@AuthenticationPrincipal Jwt user,@Valid @RequestBody Removal body,HttpServletResponse response) {
         service.delete(UUID.fromString(user.getSubject()),body.current());
         cookie(response,"");
     }
 
+    @io.swagger.v3.oas.annotations.security.SecurityRequirement(name = "accessToken")
     @GetMapping("/admin/access")
     Map<String,String> admin() { return Map.of("role","ADMIN"); }
 }

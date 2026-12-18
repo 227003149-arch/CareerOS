@@ -27,7 +27,9 @@ class RequestLimits extends OncePerRequestFilter {
             throws ServletException,IOException {
         String path=req.getServletPath();
         if (path.startsWith("/api/v1/") && !"GET".equals(req.getMethod())) {
-            if (req.getContentLengthLong()>220000 || req.getHeader("Transfer-Encoding")!=null) {
+            boolean upload = "/api/v1/resumes".equals(path) && "POST".equals(req.getMethod())
+                && req.getContentType()!=null && req.getContentType().startsWith("multipart/form-data");
+            if (req.getContentLengthLong()>(upload ? 2162688 : 220000) || req.getHeader("Transfer-Encoding")!=null) {
                 res.setStatus(413);
                 return;
             }

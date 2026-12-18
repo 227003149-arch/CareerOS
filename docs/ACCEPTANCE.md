@@ -1,6 +1,6 @@
 # Acceptance criteria
 
-[Product specification](../REQUIREMENTS.md) lists every field, status and page. The following checks define release gates. Each workflow requires a happy path and a failure test. M1 and local M2 are implemented. Real mailbox delivery awaits provider approval.
+[Product specification](../REQUIREMENTS.md) lists every field, status and page. The following checks define release gates. Each workflow requires a happy path and a failure test. M1, local M2 and the M3 backend are implemented. [Core API contracts](CORE_API.md) describe the tested backend. M4 covers the corresponding user interface. Real mailbox delivery awaits provider approval.
 
 | Scope | Observable result |
 | --- | --- |

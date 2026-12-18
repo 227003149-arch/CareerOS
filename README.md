@@ -1,6 +1,6 @@
 # CareerOS
 
-A career workspace for job seekers. Milestone 1 provides the working connection from a React status page to a Spring Boot API backed by PostgreSQL. The status button checks the real service. Milestone 2 adds local registration, verification, session management, password recovery and private profiles. See [the roadmap](ROADMAP.md) for remaining modules.
+A career workspace for job seekers. Milestone 1 provides the working connection from a React status page to a Spring Boot API backed by PostgreSQL. The status button checks the real service. Milestone 2 adds local registration, verification, session management, password recovery and private profiles. Milestone 3 adds the [core REST API](docs/CORE_API.md) for applications, interviews, skills, goals, private résumés, dashboard metrics and in-app notifications. The core web screens are planned for M4. See [the roadmap](ROADMAP.md) for remaining modules.
 
 ## Try an account
 
@@ -21,7 +21,7 @@ Pop-Location
 pwsh -NoProfile -File scripts/smoke.ps1
 ```
 
-If pwsh is unavailable on PATH, run the smoke script in a fresh PowerShell 7.4+ session. Override -PgBin for a different PostgreSQL bin folder. The script uses ports 15432, 18080 and 15173 on loopback. It creates a separate SCRAM cluster under backend/target, runs IdentityIT via Maven, checks SQL, health, access controls and OpenAPI, runs Playwright and stops its own servers. The next Maven clean clears test files. Do not run clean while testing. Reports are under backend/target/site/jacoco, frontend/coverage and frontend/test-results.
+If pwsh is unavailable on PATH, run the smoke script in a fresh PowerShell 7.4+ session. Override -PgBin for a different PostgreSQL bin folder. The script uses ports 15432, 18080 and 15173 on loopback. It creates a separate SCRAM cluster under backend/target, runs all *IT suites via Maven, checks SQL, health, access controls and OpenAPI, runs Playwright and stops its own servers. Use `pwsh -NoProfile -File scripts/smoke.ps1 -IntegrationOnly` for PostgreSQL tests without the browser phase. The next Maven clean clears generated test files. Do not run clean while testing. Reports are under backend/target/site/jacoco, frontend/coverage and frontend/test-results.
 
 ## Run interactively
 
@@ -36,7 +36,7 @@ mvn -f backend/pom.xml spring-boot:run
 
 In another terminal run `cd frontend`, then `npm run dev`. Visit [the workspace](http://127.0.0.1:5173), [health](http://127.0.0.1:8080/actuator/health) or [local Swagger UI](http://127.0.0.1:8080/swagger-ui/index.html). Stop each process with Ctrl+C and close the terminal to clear the process environment.
 
-[.env.example](.env.example) documents process variables. The backend does not load dotenv files. Local defaults use DB_USER=careeros, DB_URL pointing to careeros on 5432, PORT=8080 and a matching Vite API_TARGET. Set these in the relevant shells when changing ports. Vite proxies health and /api/v1 requests. Leave secrets out of frontend settings. SPRING_PROFILES_ACTIVE=prod requires explicit database settings and disables docs. Flyway runs on startup.
+[.env.example](.env.example) documents process variables. The backend does not load dotenv files. Local defaults use DB_USER=careeros, DB_URL pointing to careeros on 5432, PORT=8080 and a matching Vite API_TARGET. Set these in the relevant shells when changing ports. Vite proxies health and /api/v1 requests. Set RESUME_DIRECTORY to an unsynced private local folder or use the default ~/.careeros/resumes. Files are stored separately from PostgreSQL. Back up both together. RESUME_QUOTA_BYTES defaults to 10 MiB per account. Leave secrets out of frontend settings. SPRING_PROFILES_ACTIVE=prod requires explicit database settings and disables docs. Flyway runs on startup.
 
 ## Delivery boundaries
 

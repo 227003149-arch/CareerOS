@@ -8,15 +8,21 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
+@io.swagger.v3.oas.annotations.security.SecurityRequirement(name = "accessToken")
 @RequestMapping("/api/v1/me")
 class ProfileController {
     private final ProfileService profiles;
 
     ProfileController(ProfileService profiles) { this.profiles=profiles; }
 
-    @GetMapping({"","/export"})
+    @GetMapping
     ProfileService.Account read(@AuthenticationPrincipal Jwt jwt) {
         return profiles.read(UUID.fromString(jwt.getSubject()));
+    }
+
+    @GetMapping("/export")
+    ProfileService.Export export(@AuthenticationPrincipal Jwt jwt) {
+        return profiles.export(UUID.fromString(jwt.getSubject()));
     }
 
     @PutMapping

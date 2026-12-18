@@ -117,6 +117,8 @@ class IdentityIT {
 
     @Test void profileOwnershipAndAccountChanges() throws Exception {
         String auth="Bearer "+token(login());
+        var events=call(get("/api/v1/notifications").header("Authorization",auth),null,200);
+        assertThat(events.getContentAsString()).contains("Email verified.");
         var other=db.queryForObject("insert into users(email,password_hash) values (?,?) returning id",
             UUID.class,UUID.randomUUID()+"@example.invalid","fixture");
         db.update("insert into user_profiles values (?,?)",other,"Private");

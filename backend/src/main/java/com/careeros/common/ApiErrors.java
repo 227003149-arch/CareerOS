@@ -29,6 +29,19 @@ class ApiErrors {
         return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST,"Invalid request fields.");
     }
 
+    @ExceptionHandler({org.springframework.web.method.annotation.MethodArgumentTypeMismatchException.class,
+        org.springframework.web.bind.MissingServletRequestParameterException.class,
+        org.springframework.web.multipart.support.MissingServletRequestPartException.class,
+        org.springframework.web.method.annotation.HandlerMethodValidationException.class})
+    ProblemDetail parameter() {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST,"Check the request parameters.");
+    }
+
+    @ExceptionHandler(org.springframework.web.multipart.MaxUploadSizeExceededException.class)
+    ProblemDetail size() {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.PAYLOAD_TOO_LARGE,"PDF exceeds 2 MiB.");
+    }
+
     @ExceptionHandler(DataIntegrityViolationException.class)
     ProblemDetail conflict() {
         return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT,"This change is unavailable.");

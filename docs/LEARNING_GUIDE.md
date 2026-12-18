@@ -7,6 +7,15 @@
 5. Compare MockMvc access tests, mocked Axios tests and Playwright against a live database. Read scripts/smoke.ps1 to see how random credentials and separate ports isolate the run. What does each layer miss?
 6. Follow the ER diagram and planned authentication flow. Explain why ownership checks must also apply to vector retrieval and why deleting a resume must invalidate embeddings. Later study container health dependencies and CI promotion gates as they land.
 
+## Core backend walkthrough
+
+1. Open docs/CORE_API.md, then compare ApplicationController, ApplicationService and JobApplication. Why should a status-only PATCH serialize against simultaneous edits? Follow the flush and history insert to understand the transaction.
+2. Read V3 and CoreIT. Find the two-column foreign keys and compare an unauthorized lookup with a direct database constraint violation. Why are both defenses useful?
+3. Trace InterviewRepository through the calendar bounds. Compare an instant with a goal deadline. Review how SkillService derives learning state and GoalService rounds completion.
+4. Trace a PDF from ResumeController to PrivateFiles and back through DownloadLinks. Study rollback, cleanup retries, per-user quota serialization and the reason to check ownership after verifying a signature.
+5. Compare V4, DashboardRepository and NotificationRepository. What happens if the user refreshes twice or reschedules a meeting? Why does a sleeping backend need a separate delivery plan?
+6. Compare CoreIT with frontend/tests/core-api.spec.js. MockMvc checks contracts inside Spring. The Playwright HTTP test exercises real network requests, Vite, token authentication, multipart limits and PostgreSQL together.
+
 ## Identity walkthrough
 
 Follow Auth.jsx → services/account.js → SecurityConfig → AuthController → IdentityService → IdentityStore. Compare the cookie with the short-lived bearer credential. Trace a replay through refresh and ask why throwing a transaction exception before revocation commits would be dangerous. Then read IdentityIT, the profile ownership query and the browser recovery test. Explain why the database uniqueness constraint is necessary even if the form checks availability.

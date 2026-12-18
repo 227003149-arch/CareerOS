@@ -3,8 +3,8 @@
 - [x] M0 · Inspect development tools and resolve approved local setup issues.
 - [x] M1 · Specify both releases, design database and architecture, create monorepo, configure profiles, verify builds and the live health path.
 - [x] M2 · Local registration, verification, login, session rotation, password recovery, roles, profiles and ownership tests. Email delivery awaits provider approval.
-- [ ] M3 · Next up — tracker, interview, skills, resume, goal, dashboard and notification APIs with migrations.
-- [ ] M4 · Responsive core UI, landing, accessibility, settings, legal pages and end-to-end workflows.
+- [x] M3 · Local core backend with [application, interview, skill, goal, résumé, dashboard and inbox APIs](docs/CORE_API.md), export and Flyway V3–V4.
+- [ ] M4 · Next up — responsive core UI, landing, accessibility, settings, legal pages and end-to-end workflows.
 - [ ] M5 · Spring AI, provider boundary, consent, quotas, pgvector and Testcontainers.
 - [ ] M6 · Resume and ATS analysis, interview practice, skill gaps, roadmaps and grounded chat.
 - [ ] M7 · Job discovery and matching, community, notifications and moderation.

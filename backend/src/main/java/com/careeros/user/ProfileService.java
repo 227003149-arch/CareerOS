@@ -14,7 +14,19 @@ import static org.springframework.http.HttpStatus.BAD_REQUEST;
 class ProfileService {
     record Account(UUID id,String email,String role,Profile profile) {}
     private final ProfileRepository repository;
-    ProfileService(ProfileRepository repository) { this.repository=repository; }
+    private final WorkspaceExport workspace;
+    ProfileService(ProfileRepository repository, WorkspaceExport workspace) {
+        this.repository=repository;
+        this.workspace=workspace;
+    }
+
+    record Export(UUID id, String email, String role, Profile profile, Map<String,List<Map<String,Object>>> workspace) {}
+
+    @Transactional(readOnly=true, isolation=org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
+    Export export(UUID id) {
+        var account = read(id);
+        return new Export(id,account.email(),account.role(),account.profile(),workspace.rows(id));
+    }
 
     Account read(UUID id) { return repository.read(id); }
 

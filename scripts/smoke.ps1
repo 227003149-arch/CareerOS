@@ -1,5 +1,5 @@
 # Run in a fresh pwsh process after mvn verify and npm ci.
-param([string]$PgBin = 'C:\Program Files\PostgreSQL\18\bin')
+param([string]$PgBin = 'C:\Program Files\PostgreSQL\18\bin', [switch]$IntegrationOnly)
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
 $root = Split-Path $PSScriptRoot
@@ -13,8 +13,9 @@ $env:DB_URL = 'jdbc:postgresql://127.0.0.1:15432/postgres'
 $env:SPRING_PROFILES_ACTIVE = 'local'
 $env:PORT = '18080'
 $env:API_TARGET = 'http://127.0.0.1:18080'
-$jar = (Get-Item "$root/backend/target/careeros-0.2.0.jar").FullName
+$jar = "$root/backend/target/careeros-0.3.0.jar"
 $env:CAREEROS_OUTBOX = Join-Path $work "outbox"
+$env:RESUME_DIRECTORY = Join-Path $work "private-files"
 $pgStarted = $false
 $api = $null
 Push-Location "$root/frontend"
@@ -24,7 +25,8 @@ try {
     Remove-Item -LiteralPath "$work/password"
     pg_ctl -D "$work/data" -l "$work/database.log" -o "-p 15432 -h 127.0.0.1" -w start
     $pgStarted = $true
-    mvn.cmd -B -ntp -f "$root/backend/pom.xml" "-Dtest=IdentityIT" test jacoco:report *> "$work/integration.log"
+    mvn.cmd -B -ntp -f "$root/backend/pom.xml" "-Dtest=*IT" test jacoco:report *> "$work/integration.log"
+    if ($IntegrationOnly) { return }
     $api = Start-Process java -ArgumentList "-jar `"$jar`"" -WindowStyle Hidden -PassThru -RedirectStandardOutput "$work/api.log" -RedirectStandardError "$work/error.log"
     $ready = $false
     for ($i=0; $i -lt 90; $i++) {
@@ -38,7 +40,22 @@ try {
     if (!$ready) { throw "API failed to start. See $work/api.log" }
     if (Select-String -Quiet -Path "$work/api.log" -Pattern 'Flyway upgrade recommended') { throw 'Unsupported PostgreSQL version' }
     if (@($health.PSObject.Properties.Name).Count -ne 1) { throw 'Health detail leak' }
-    if (!(Invoke-RestMethod "$env:API_TARGET/v3/api-docs").openapi) { throw 'OpenAPI unavailable' }
+    $spec = Invoke-RestMethod "$env:API_TARGET/v3/api-docs"
+    if (!$spec.openapi -or $spec.components.securitySchemes.accessToken.scheme -ne 'bearer') {
+        throw 'Missing OpenAPI or token scheme'
+    }
+    $requiredFields = @{applications='company'; interviews='startsAt'; skills='proficiency'; goals='milestones'}
+    foreach ($resource in $requiredFields.Keys) {
+        $operation = $spec.paths."/api/v1/$resource".post
+        $schema = $operation.requestBody.content.'application/json'.schema.'$ref'.Split('/')[-1]
+        if (!$operation.security -or $spec.components.schemas.$schema.properties.PSObject.Properties.Name -notcontains $requiredFields[$resource]) {
+            throw "Incorrect OpenAPI contract for $resource"
+        }
+    }
+    foreach ($path in 'resumes','notifications','dashboard') {
+        if (!$spec.paths."/api/v1/$path".get.security) { throw "Missing protected GET /$path" }
+    }
+    Write-Output 'OpenAPI schemas and authorization passed.'
     if ((Invoke-WebRequest "$env:API_TARGET/actuator/env" -SkipHttpErrorCheck).StatusCode -ne 401) { throw 'Unexpected actuator access' }
     psql -X -v ON_ERROR_STOP=1 -h 127.0.0.1 -p 15432 -U check_user -d postgres -f "$PSScriptRoot/check.sql"
     Remove-Item Env:PGPASSWORD, Env:DB_PASSWORD
