@@ -12,7 +12,8 @@ export async function submit(path, data = {}, method = 'post', token) {
   const csrf = await http.get('/auth/csrf')
   const headers = { 'X-XSRF-TOKEN': csrf.data.token }
   if (token) headers.Authorization = 'Bearer ' + token
-  const response = await http.request({ url: path, method, data, headers })
+  const response = await http.request({ url: path, method, data, headers,
+    ...(path.startsWith('/ai/coach/') ? {timeout:75000} : {}) })
   if (response.data?.accessToken) access = response.data.accessToken
   return response.data
 }

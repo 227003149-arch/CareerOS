@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.0 · 2026-12-18
+
+- Added six private coaching screens, résumé and job evidence, transparent estimates, scored interviews, editable roadmaps and cited career chat.
+- Added an optional, checksum-verified offline CPU model launcher. Added coverage for local inference, consent, untrusted input, revisions, account isolation and deletion.
+- Added Flyway V7 and a tested upgrade path for native databases enabling the optional vector profile.
+
 ## 0.5.0 · 2026-12-18
 
 - Added Spring AI and a local word-based embedding model, opt-in per-version résumé indexing, pgvector search and removal.

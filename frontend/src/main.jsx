@@ -14,6 +14,7 @@ import './styles/base.css'
 import './styles/account.css'
 import './styles/workspace.css'
 
+const Coach=lazy(()=>import('./pages/Coach'))
 const Dashboard=lazy(()=>import('./pages/Dashboard'))
 document.documentElement.dataset.theme=localStorage.getItem('careeros-theme')||'light'
 
@@ -32,6 +33,7 @@ function App() {
     {authPaths.map(mode=><Route key={mode} path={'/'+mode} element={<Auth key={mode} mode={mode}/>}/>)}
     <Route element={<Shell/>}>
       <Route path="/dashboard" element={<Suspense fallback={<p role="status">Loading dashboard…</p>}><Dashboard/></Suspense>}/>
+      <Route path="/coach/:tool?" element={<Suspense fallback={<p role="status">Opening coach…</p>}><Coach/></Suspense>}/>
       <Route path="/applications" element={<Applications/>}/>
       <Route path="/applications/new" element={<ApplicationPage mode="new"/>}/>
       <Route path="/applications/:id" element={<ApplicationPage mode="details"/>}/>

@@ -2,9 +2,13 @@
 
 Acceptance tests and delivery boundaries are in docs/ACCEPTANCE.md. This specification covers both releases. See ROADMAP.md for current delivery status.
 
+### Local M6 scope
+
+Implement sections 8.1 through 8.6 with the protections in 8.10. Use the approved project-local CPU model and the M5 consent boundary. Keep scores reproducible, show source material, isolate history by owner and let people remove it. Verify both native and vector profiles, the live offline model and failure handling. See [the implementation guide](docs/COACH.md) for practical limits.
+
 ### Local M5 scope
 
-Provide the Spring AI model boundary, internal structured response validation, local embedding and owner-scoped pgvector retrieval for a selected résumé version. Require explicit local opt-in, support revocation, limit work per user and handle provider failures. Keep external processing disabled until a separate authorization and terms review. Verify both native PostgreSQL without the extension and the optional vector profile using [the M5 checks](docs/AI.md). Generated product features remain in M6.
+Provide the Spring AI model boundary, internal structured response validation, local embedding and owner-scoped pgvector retrieval for a selected résumé version. Require explicit local opt-in, support revocation, limit work per user and handle provider failures. Keep external processing disabled until a separate authorization and terms review. Verify both native PostgreSQL without the extension and the optional vector profile using [the M5 checks](docs/AI.md).
 
 ### Local M4 scope
 

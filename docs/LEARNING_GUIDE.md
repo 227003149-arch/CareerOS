@@ -37,3 +37,11 @@ Follow Auth.jsx → services/account.js → SecurityConfig → AuthController �
 4. Read ModelProvider, SpringModels and AiGateway. Compare a transient failure, a timeout and a malformed JSON response. Identify when each is retried or charged. Explain why cancelling a Future cannot guarantee an external service stopped work.
 5. Trace LocalEmbeddings and VectorRepository.nearest. Try “Java” and “JVM” against a document containing only the former. Explain cosine distance, collisions, exact word filtering and why a learned embedding would require reindexing.
 6. Compare AiGatewayTests, CoreIT and PgvectorCheck. Distinguish a mocked ChatModel contract from a working local search and a live provider integration. Explain how to prove that removing a grant prevents a delayed result from being stored.
+
+## M6 · Follow a coaching request
+
+1. Start at [the coaching guide](COACH.md). Follow the résumé selector into CoachController, CoachService and ResumeText. Which checks precede text extraction and which happen again before saving?
+2. Recalculate a score from Evidence.compare. Try JavaScript versus Java and compare missing skill evidence with missing keywords. Explain why a high score cannot predict an employer decision.
+3. Follow an interview answer through Practice.answer. Replay the same revision and check the 409 response. Compare with the roadmap update transaction.
+4. Follow a question from Spring AI embeddings into CareerRetrieval. Change a skill and ask again. Compare the new evidence with the prior saved turn. Inspect the unsupported-claim test in CoachingTests and trace the validation after generation.
+5. Review PgvectorCheck and the Edge flow in workspace.spec.js. Check both migration histories, isolated accounts, consent revocation, saved progress and mobile layout.

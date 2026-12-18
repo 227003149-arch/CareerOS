@@ -30,7 +30,7 @@ test('public navigation and theme at mobile and desktop widths',async ({page})=>
 })
 
 test('candidate manages the complete workspace in Edge', async ({page})=>{
-  test.setTimeout(120000)
+  test.setTimeout(env.CAREEROS_VECTOR_TEST ? 540000 : 120000)
   const errors=[]
   page.on('pageerror',e=>errors.push(e.name))
   page.on('console',message=>{
@@ -166,6 +166,58 @@ test('candidate manages the complete workspace in Edge', async ({page})=>{
     await page.setViewportSize({width:1360,height:910})
     await link('Settings')
     await expect(page.getByText(/2 of 20 requests/)).toBeVisible()
+    await link('Open career coach')
+    const result=async (button,heading)=>{
+      const saved=page.waitForResponse(r=>r.url().includes('/ai/coach/') && r.request().method()==='POST',{timeout:72000})
+      await click(button)
+      const response=await saved
+      expect(response.status(),button).toBe(200)
+      const body=(await response.json()).body
+      if(env.CAREEROS_MODEL_TEST && body.guidance!==undefined) expect(body.guidance.length).toBeGreaterThan(5)
+      await expect(page.getByText(heading,{exact:true}).first()).toBeVisible()
+      return body
+    }
+    if(env.CAREEROS_MODEL_TEST) await expect(page.getByText(/Local AI on/)).toBeVisible()
+    await expect(page.locator('[name=resumeId]')).not.toHaveValue('')
+    await result('Review résumé','Résumé evidence')
+    await shot('review')
+    await link('ATS estimate')
+    await field('Job description').fill('Required Java and SQL. Career development.')
+    await expect(page.locator('[name=resumeId]')).not.toHaveValue('')
+    await result('Estimate compatibility','Covered keywords')
+    await link('Skill gaps')
+    await field('Job description').fill('Required Java and SQL.')
+    await expect(page.locator('[name=resumeId]')).not.toHaveValue('')
+    await result('Find gaps','Skills from your workspace')
+    await link('Plan these topics')
+    await field('Target role').fill('Developer')
+    await field('Experience level').fill('Beginner')
+    await field('Career goal').fill('Build a portfolio')
+    await result('Build roadmap','Update plan')
+    await page.locator('.milestone input').first().click()
+    await visible('1 of 2 milestones complete')
+    await shot('roadmap-mobile',375)
+    await page.setViewportSize({width:1360,height:910})
+    await link('Mock interview')
+    await field('Target role').fill('Backend engineer')
+    await field('Technical subject or focus').fill('Databases')
+    await page.locator('[name=type]').selectOption('SQL')
+    await page.locator('[name=count]').selectOption('1')
+    await result('Start interview','Question 1 of 1')
+    await field('Your answer').fill('A left join keeps rows from the left and uses null when there is no match.')
+    const session=await result('Submit answer','Final report · 100%')
+    if(env.CAREEROS_MODEL_TEST) expect(session.results[0].feedback.length).toBeGreaterThan(5)
+    await shot('practice')
+    await link('Career assistant')
+    await page.locator('[name=resumeId]').selectOption({label:'Engineering · v1'})
+    await field('Question').fill('What does my resume say about my career profile?')
+    const chat=await result('Ask assistant','Résumé · passage 1')
+    if(env.CAREEROS_MODEL_TEST) {
+      expect(chat.turns[0].answer).not.toContain('listed below')
+      expect(chat.turns[0].answer).not.toMatch(/achievements|experience/i)
+    }
+    await shot('assistant')
+    await link('Settings')
   } else {
     await expect(page.getByText(/Vector storage is unavailable/)).toBeVisible()
   }

@@ -144,3 +144,34 @@ The first retrieval assertion assumed all adjacent lines were in separate passag
 ## Remaining scope
 
 Native PostgreSQL on this workstation has no pgvector extension. The container verification used a separate database. No system extension, external account, real provider, cloud resource, remote Git operation, paid service or deployment was needed. Public artifacts came from Maven Central and anonymous Docker pulls. Local retrieval measures word overlap. Redaction is heuristic. Model token counts are conservative local reservations. No live generation, semantic model quality or provider-specific quota was verified. M6 covers the AI product workflows. Any external model use needs separate authorization and a suitable data-handling review.
+
+# Milestone 6 · Local AI features
+
+18 December 2026 · CareerOS 0.6.0 · local checkpoint milestone-6
+
+Implemented [the six coaching workflows](docs/COACH.md) in the existing Java 21 modular monolith and React SPA. V7 stores consent-bound private records with revision checks. The profile-aware model boundary, quota controls, exports and settings now cover coaching. The local evidence view remains usable without generation. No account connection, paid service, external inference, system installation, remote Git action or deployment was used.
+
+## Verification
+
+| Command or check | Result |
+| --- | --- |
+| `mvn.cmd -B -ntp -f backend/pom.xml clean verify` | Built the Java 21 jar. All 19 tests passed, including all practice tracks and difficulties, unsupported chat claims, injection handling, failure mapping, scoring and plan limits. |
+| `npm.cmd ci --offline --dry-run --no-fund --no-audit` and `npm.cmd ls --offline --depth=0` in frontend | Lockfile check reported up to date. The existing dependency tree was reused. Package changes only bump the project version. |
+| `npm.cmd run lint`, `npm.cmd test`, `npm.cmd run build` in frontend | Lint and production build passed. All 49 tests passed. Vitest reported 91.75% lines and 83.90% branches. |
+| `./scripts/smoke.ps1` | All 15 integration tests and 8 Edge journeys passed on isolated native PostgreSQL. Flyway applied V1–V5 and V7. SQL, authorization, health and OpenAPI checks passed. Verified owner filtering, source deletion, consent, revisions, export and history. |
+| `./scripts/local-model.ps1 -Verify` | All 7 PgvectorCheck tests passed on PostgreSQL 18 with pgvector 0.8.2. Includes a live Edge journey through all six workflows using Qwen2.5-1.5B-Instruct and CPU llama.cpp, plus account isolation, evidence refresh, quotas, rollover, migrations and revocation. The final run had 98 passing checks across suites, counting this nested journey once. |
+| Coverage | Combined JaCoCo line coverage was 1,395/1,433 (97.35%) overall and 539/555 (97.12%) in com.careeros.ai. |
+| Manual review and cleanup | Inspected 1360 px desktop review, interview and assistant screens and a 375 px mobile roadmap in Edge. The final assistant showed the verified source fallback on sparse input. Confirmed the native cluster stopped and no test pgvector container or llama-server remained running. Reviewed staged files, git diff --cached --check, an added-line credential and local-path scan and git check-ignore for the model and executable. |
+
+## Findings and fixes
+
+- Resumed an interrupted anonymous weight download and verified the complete SHA-256 against the pinned publisher metadata. Checked the llama.cpp archive and pinned the server executable. The model and runtime are ignored workspace files. The [guide](docs/COACH.md) includes sources, checksums and startup steps.
+- A frontend history test matched both the open and delete controls. Scoped it to the intended accessible button name and reran the suite.
+- The first live assistant response added unsupported details to a short synthetic résumé. Restricted generated responses to verified source spans, provided an explicit fallback and added unit and browser regression checks. Reviewed the updated reply. Job comparisons now retain a redacted job excerpt alongside the résumé evidence.
+- Native V7 can precede optional V6. Enabled out-of-order migration only in the vector profile, which produces an expected Flyway warning. Verified both the initial fresh vector sequence and a separate native-to-vector upgrade. Existing migrations were left intact.
+
+## Limits and next steps
+
+Use synthetic fixtures. The local model can give inaccurate advice. Scores and duration estimates are heuristics. The interview bank covers three questions per track, with a generated opening scenario and feedback. Retrieval uses word overlap, bounded recent records and an explicitly indexed résumé. Saved turns can retain earlier excerpts. Revocation removes coaching history and indexes. The workstation’s native PostgreSQL lacks pgvector. The verified vector run used a separate temporary database. Interactive chat needs a dedicated vector-capable database. No production environment was tested.
+
+M7 covers job discovery, matching, community, notifications and moderation. Any external provider, account or publication needs separate approval.

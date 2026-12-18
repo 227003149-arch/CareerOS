@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { NavLink, Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { LayoutDashboard, BriefcaseBusiness, CalendarDays, BookOpen, Files, Target, Bell, Settings, PanelLeft, X, ChevronDown } from 'lucide-react'
+import { Sparkles, LayoutDashboard, BriefcaseBusiness, CalendarDays, BookOpen, Files, Target, Bell, Settings, PanelLeft, X, ChevronDown } from 'lucide-react'
 import { Brand, Theme, Load } from '../components/UI'
 import { Workspace, useData } from '../context/Workspace'
 import { submit, forget, describe } from '../services/account'
@@ -8,14 +8,14 @@ import { submit, forget, describe } from '../services/account'
 const links = [
   ['dashboard','Dashboard',LayoutDashboard],['applications','Applications',BriefcaseBusiness],
   ['interviews','Interviews',CalendarDays],['resumes','Résumés',Files],
-  ['skills','Skills',BookOpen],['goals','Goals',Target],
+  ['skills','Skills',BookOpen],['goals','Goals',Target],['coach','Career coach',Sparkles],
   ['notifications','Notifications',Bell],['settings','Settings',Settings],
 ]
 
 function Navigation({close}) {
   return <><div className="row"><Brand/>{close && <button className="icon" aria-label="Close menu" onClick={close}><X/></button>}</div>
     <nav aria-label="Workspace">{links.map(([path,text,Icon],i)=><div key={path}>
-      {[0,4,6].includes(i) && <small>{i===0?'Workspace':i===4?'Growth':'Account'}</small>}
+      {[0,4,7].includes(i) && <small>{i===0?'Workspace':i===4?'Growth':'Account'}</small>}
       <NavLink to={'/'+path} onClick={close}><Icon/>{text}</NavLink>
     </div>)}</nav>
     <Link className="foot-link" to="/status">System status</Link>

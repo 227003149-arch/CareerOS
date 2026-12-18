@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter, Routes, Route } from 'react-router-dom'
+import Coach from '../src/pages/Coach'
 import Shell from '../src/layouts/Shell'
 import Dashboard from '../src/pages/Dashboard'
 import { Applications, ApplicationPage } from '../src/pages/Applications'
@@ -382,4 +383,106 @@ it('searches a single version, renders literal text and clears stale matches aft
   click('Remove index')
   await sent('/ai/resumes/r/index',{},'delete')
   await see('Index removed.')
+})
+
+function coach(kind,settings={}) {
+  data['/ai/settings']={localConsent:true,vectorAvailable:true,generationAvailable:true,...settings}
+  data['/ai/coach/'+kind]=list()
+  show(<Coach/>,'/coach/'+kind,'/coach/:tool')
+}
+
+it('keeps coaching inputs private until consent',async ()=>{
+  coach('PRACTICE',{localConsent:false})
+  await see('Review consent')
+  expect(screen.queryByLabelText('Target role')).toBeNull()
+  expect(account).not.toHaveBeenCalledWith('/ai/coach/PRACTICE?page=0')
+})
+
+it.each(['REVIEW','ATS','GAPS'])('saves a %s report with evidence and labels generated advice',async kind=>{
+  coach(kind)
+  await see('Design · v2')
+  if(kind!=='REVIEW') change('Job description','Java and SQL required')
+  const review={excerpt:'Portfolio evidence',skills:['Java'],missingSections:['Projects'],strengths:['Tools listed'],
+    weaknesses:['No results'],action:'Add an example',formatting:'Check layout',clarity:'Check tense'}
+  const match={score:50,matched:['Java'],mentioned:['SQL','Java'],explicitlyRequired:['SQL'],missing:['SQL'],
+    keywords:['Java','SQL'],covered:['Java'],experience:'Java project',
+    priorities:[{topic:'SQL',difficulty:'Intermediate',action:'Build a query',resource:'https://example.invalid'}]}
+  account.mockResolvedValueOnce({id:'report',body:{review,match:kind==='REVIEW'?null:match,tracked:['Java'],guidance:'<b>Try this</b>'}})
+  click({REVIEW:'Review résumé',ATS:'Estimate compatibility',GAPS:'Find gaps'}[kind])
+  await sent('/ai/coach/analysis/'+kind,expect.objectContaining({resumeId:'r'}),'post')
+  await see('Portfolio evidence')
+  await see('<b>Try this</b>')
+  if(kind==='ATS') await see('Estimated compatibility · 50%')
+  if(kind==='GAPS') expect(screen.getByText('Plan these topics').pathname).toBe('/coach/PLAN')
+  click('New')
+  await see('Design · v2')
+})
+
+it('reports stale practice submissions and keeps the answer editable',async ()=>{
+  coach('PRACTICE')
+  await see('No saved work yet.')
+  change('Target role','Engineer')
+  change('Technical subject or focus','Frontend')
+  const body={role:'Engineer',subject:'Frontend',level:'BEGINNER',count:1,question:'Define closure',results:[]}
+  account.mockResolvedValueOnce({id:'session',revision:0,body})
+  click('Start interview')
+  await see('Define closure')
+  change('Your answer','Function')
+  account.mockRejectedValueOnce({response:{status:409,data:{detail:'Please reopen.'}}})
+  click('Submit answer')
+  await see('Please reopen.')
+  expect(screen.getByLabelText('Your answer').value).toBe('Function')
+  account.mockResolvedValueOnce({id:'session',body:{...body,finalScore:33,gaps:['scope'],results:[
+    {score:33,question:'Define closure',answer:'Function',gaps:['scope'],expected:'Lexical scope',feedback:'Provide an example'}]}})
+  click('Submit answer')
+  await sent('/ai/coach/practice/session/answer',{revision:0,answer:'Function'},'post')
+  await see('Final report · 33%')
+  await see('Lexical scope')
+})
+
+it('tracks, reopens and regenerates roadmap milestones with revision checks',async ()=>{
+  const body={role:'Engineer',experience:'Beginner',weeklyHours:4,goal:'Learn SQL',
+    steps:[{phase:'Explore',topic:'SQL',resource:'https://example.invalid',hours:4,milestone:'Build a query',completed:false}]}
+  const entry={title:'Study path',id:'p',revision:0,body}
+  coach('PLAN')
+  data['/ai/coach/PLAN']=list(entry)
+  data['/ai/coach/PLAN/p']=entry
+  await see('Study path')
+  click(/^Study path/)
+  await see('Build a query')
+  account.mockResolvedValueOnce({...entry,revision:1,body:{...body,steps:[{...body.steps[0],completed:true}]}})
+  fireEvent.click(screen.getByRole('checkbox'))
+  await sent('/ai/coach/roadmaps/p',{step:0,completed:true,revision:0},'patch')
+  await see('1 of 1 milestones complete')
+  click('Update plan')
+  change('Career goal','Study databases')
+  vi.spyOn(window,'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true)
+  click('Regenerate roadmap')
+  expect(account).not.toHaveBeenCalledWith('/ai/coach/roadmaps',expect.anything(),'post')
+  account.mockResolvedValueOnce(entry)
+  click('Regenerate roadmap')
+  await sent('/ai/coach/roadmaps',expect.objectContaining({goal:'Study databases',replaceId:'p',revision:1}),'post')
+  await see('Build a query')
+})
+
+it('cites the retrieved passage and sends follow-ups to the same chat',async ()=>{
+  coach('CHAT')
+  await see('Workspace only')
+  const reply={question:'My tools?',answer:'Check this entry',citations:[{source:'Skill',excerpt:'Java'}]}
+  account.mockResolvedValueOnce({id:'t',revision:0,body:{turns:[reply]}})
+  change('Question','My tools?')
+  click('Ask assistant')
+  await see('Check this entry')
+  await see('Java')
+  change('Question','Which ones?')
+  account.mockResolvedValueOnce({id:'t',revision:1,body:{turns:[reply,{question:'Which ones?',answer:'More detail',citations:[]}]}})
+  click('Ask assistant')
+  await sent('/ai/coach/chat',{question:'Which ones?',threadId:'t',revision:0},'post')
+  await see('More detail')
+})
+
+it('explains why chat is unavailable on native PostgreSQL',async ()=>{
+  coach('CHAT',{vectorAvailable:false,generationAvailable:false})
+  await see(/Chat requires the pgvector profile/)
+  expect(screen.queryByLabelText('Question')).toBeNull()
 })

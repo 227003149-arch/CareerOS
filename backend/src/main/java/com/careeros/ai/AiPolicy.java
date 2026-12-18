@@ -17,12 +17,14 @@ class AiPolicy {
     private final AiRepository store;
     private final int daily, tokens, minute;
     private final boolean vector;
+    private final ModelProvider models;
 
-    AiPolicy(AiRepository store, @Value("${careeros.ai.daily-limit:20}") int daily,
+    AiPolicy(AiRepository store, ModelProvider models, @Value("${careeros.ai.daily-limit:20}") int daily,
              @Value("${careeros.ai.daily-tokens:65536}") int tokens,
              @Value("${careeros.ai.per-minute:5}") int minute,
              @Value("${careeros.ai.vector:false}") boolean vector) {
         this.store=store;
+        this.models=models;
         this.daily=daily;
         this.tokens=tokens;
         this.minute=minute;
@@ -33,7 +35,7 @@ class AiPolicy {
     @Transactional(readOnly=true)
     Settings settings(UUID user) {
         var used=store.totals(user);
-        return new Settings(store.grant(user).isPresent(),vector,false,used.today(),daily,used.tokens(),tokens,minute);
+        return new Settings(store.grant(user).isPresent(),vector,models.canGenerate(),used.today(),daily,used.tokens(),tokens,minute);
     }
 
     Settings consent(UUID user, boolean allow) {

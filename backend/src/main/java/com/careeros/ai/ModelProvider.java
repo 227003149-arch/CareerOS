@@ -6,6 +6,7 @@ import java.util.List;
 interface ModelProvider {
     List<float[]> embed(List<String> inputs);
     boolean canGenerate();
+    String advise(String rules, String evidence);
     String generate(String untrustedText);
     class Retryable extends RuntimeException {}
     class Limited extends RuntimeException {}

@@ -102,7 +102,7 @@ The local profile uses a private per-user OS folder under ~/.careeros/resumes by
 
 ## Dashboard and notifications
 
-GET /dashboard returns timeZone, totalApplications, byStatus, current offers and rejections, upcomingInterviewCount, up to ten upcomingInterviews, skills and goals (total, completed, averageProgress), applicationActivity, recentActivity, upcomingDeadlines and unreadNotifications. The activity series counts initial stages and stage changes on active days over the most recent 30 calendar days. Recent activity includes stage changes and the latest edits to interviews, skills and goals, plus uploads. Ten upcoming dates include active application deadlines, incomplete goals and unfinished skills. AI recommendations await M5–M6.
+GET /dashboard returns timeZone, totalApplications, byStatus, current offers and rejections, upcomingInterviewCount, up to ten upcomingInterviews, skills and goals (total, completed, averageProgress), applicationActivity, recentActivity, upcomingDeadlines and unreadNotifications. The activity series counts initial stages and stage changes on active days over the most recent 30 calendar days. Recent activity includes stage changes and the latest edits to interviews, skills and goals, plus uploads. Ten upcoming dates include active application deadlines, incomplete goals and unfinished skills. Personalized guidance is available separately in [Career coach](COACH.md).
 
 GET /notifications returns results and unread. Optional unreadOnly=true. PATCH /notifications/{id} accepts `{"read":true}` or false. POST /notifications/read-all marks the current inbox as read.
 

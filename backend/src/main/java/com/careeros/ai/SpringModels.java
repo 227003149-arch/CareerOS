@@ -18,7 +18,11 @@ final class SpringModels implements ModelProvider {
     private final EmbeddingModel embeddings;
     private final ChatModel chat;
 
-    // No provider starter or automatic chat model discovery. Tests supply a controlled ChatModel.
+    @org.springframework.beans.factory.annotation.Autowired
+    SpringModels(@org.springframework.beans.factory.annotation.Value("${CAREEROS_LOCAL_KEY:}") String key) {
+        this(new LocalEmbeddings(),key.isBlank()?null:new LocalChatModel(key));
+    }
+
     SpringModels() { this(new LocalEmbeddings(),null); }
     SpringModels(EmbeddingModel embeddings, ChatModel chat) {
         this.embeddings=embeddings;
@@ -28,7 +32,11 @@ final class SpringModels implements ModelProvider {
     public boolean canGenerate() { return chat!=null; }
 
     public String generate(String text) {
-        var prompt=new Prompt(List.of(new SystemMessage(RULES),new UserMessage(text)),
+        return advise(RULES,text);
+    }
+
+    public String advise(String rules,String text) {
+        var prompt=new Prompt(List.of(new SystemMessage(rules),new UserMessage(text)),
             ChatOptions.builder().maxTokens(MAX_OUTPUT).temperature(0.0).build());
         var answer=chat.call(prompt).getResult().getOutput();
         if (answer.hasToolCalls()) throw new Invalid();

@@ -32,6 +32,10 @@ class PgvectorCheck {
     @DynamicPropertySource
     static void configure(DynamicPropertyRegistry settings) {
         POSTGRES.start();
+        // Exercise an upgrade from native V7 into the optional V6 extension.
+        org.flywaydb.core.Flyway.configure()
+            .dataSource(POSTGRES.getJdbcUrl(),POSTGRES.getUsername(),POSTGRES.getPassword())
+            .locations("classpath:db/migration").load().migrate();
         settings.add("spring.datasource.url",POSTGRES::getJdbcUrl);
         settings.add("spring.datasource.username",POSTGRES::getUsername);
         settings.add("spring.datasource.password",POSTGRES::getPassword);
@@ -40,6 +44,11 @@ class PgvectorCheck {
     @AfterAll static void stop() { POSTGRES.stop(); }
 
     @Autowired JdbcTemplate db;
+
+    @Test void vectorCanBeEnabledAfterNativeCoachingMigration() {
+        assertThat(db.queryForList("select version from flyway_schema_history where success and version in ('6','7') order by installed_rank",
+            String.class)).containsExactly("7","6");
+    }
 
     @org.springframework.boot.test.web.server.LocalServerPort int port;
 
@@ -52,11 +61,12 @@ class PgvectorCheck {
             .redirectOutput(target.resolve("vector-browser.log").toFile());
         builder.environment().put("API_TARGET","http://127.0.0.1:"+port);
         builder.environment().put("CAREEROS_OUTBOX",target.resolve("vector-test-outbox").toString());
+        if (builder.environment().remove("CAREEROS_LOCAL_KEY")!=null) builder.environment().put("CAREEROS_MODEL_TEST","true");
         builder.environment().put("CAREEROS_VECTOR_TEST","true");
         builder.environment().put("CAREEROS_SCREENSHOTS",target.resolve("vector-playwright").toString());
         var browser=builder.start();
         try {
-            assertThat(browser.waitFor(180,TimeUnit.SECONDS)).isTrue();
+            assertThat(browser.waitFor(600,TimeUnit.SECONDS)).isTrue();
             assertThat(browser.exitValue()).as("See target/vector-browser.log").isZero();
         } finally {
             if (browser.isAlive()) browser.destroyForcibly();
@@ -172,6 +182,30 @@ class PgvectorCheck {
         policy.reserve(user,grant,"INDEX",32768);
         assertThatThrownBy(()->policy.reserve(user,grant,"SEARCH",1)).hasMessageContaining("Daily AI limit");
         assertThat(policy.settings(user).reservedTokens()).isEqualTo(65536);
+    }
+
+    @Autowired CoachService coach;
+
+    @Test void chatRefreshesWorkspaceEvidenceAndIsolatesUsers() {
+        UUID a=user(),b=user();
+        policy.consent(a,true);
+        policy.consent(b,true);
+        db.update("insert into skills(user_id,name,category,proficiency,progress) values (?, 'Kotlin','Lang','BEGINNER',10)",a);
+        db.update("insert into skills(user_id,name,category,proficiency,progress) values (?, 'PrivateFramework','Lang','BEGINNER',20)",b);
+        var first=coach.chat(a,new CoachController.Message("What are my skills?",null,null,0));
+        assertThat(first.body().at("/turns/0/citations/0/excerpt").asText()).contains("Kotlin");
+        assertThat(first.body().toString()).doesNotContain("PrivateFramework");
+        assertThatThrownBy(()->coach.chat(b,new CoachController.Message("What are my skills?",null,first.id(),0)))
+            .isInstanceOf(ResponseStatusException.class).hasMessageContaining("404");
+        db.update("update skills set name='Java' where user_id=?",a);
+        var next=coach.chat(a,new CoachController.Message("What about those?",null,first.id(),0));
+        assertThat(next.body().at("/turns/1/citations").toString()).contains("Java").doesNotContain("Kotlin");
+        db.update("delete from skills where user_id=?",a);
+        var end=coach.chat(a,new CoachController.Message("What are my skills?",null,first.id(),1));
+        assertThat(end.body().at("/turns/2/citations").size()).isZero();
+        assertThat(end.body().at("/turns/2/answer").asText()).contains("no matching evidence");
+        policy.consent(a,false);
+        assertThat(count("coaching_records",a)).isZero();
     }
 
     @Test void dailyCountCannotBeResetByRegrantingConsent() {

@@ -1,0 +1,23 @@
+.coach nav {margin:0;gap:6px}
+.coach nav a {margin:0;padding:9px 13px;border:1px solid var(--edge);background:var(--paper);font-size:14px}
+.coach nav a.active {background:var(--primary);color:white;border-color:var(--primary)}
+.coach-work {align-items:start}
+.coach-work :is(h3,summary) {font-size:16px;font-weight:650}
+.coach-work details[open] summary {margin-bottom:14px}
+.coach-work .question {white-space:pre-line;color:var(--ink)}
+.coach-work blockquote,.coach-advice {padding:16px;border-radius:10px;background:var(--bg)}
+.coach-work blockquote {border-inline-start:3px solid var(--accent);margin-top:6px}
+.coach-advice {background:var(--soft)}
+.coach-advice p {color:var(--ink);margin:8px 0}
+.coach .chips {display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.coach .chips span {border-radius:8px;padding:5px 10px;background:var(--soft);color:var(--accent);font-weight:600}
+.coach .saved-work,.coach .milestone {padding-top:14px;border-top:1px solid var(--edge)}
+.coach .saved-work button:first-child {text-align:left;flex:1;min-width:0}
+.coach .saved-work small {display:block;font-weight:400}
+.coach-work textarea {min-height:124px}
+.coach-work .check {display:flex}
+.coach-work .progress {align-items:center}
+@media(max-width:760px) {
+  .coach nav {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .coach nav a {padding:9px 7px;justify-content:center;text-align:center}
+}

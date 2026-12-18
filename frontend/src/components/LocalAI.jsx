@@ -8,14 +8,16 @@ export function AISettings() {
   const query = useData('/ai/settings')
   const {run, busy, error} = useAction()
   function change(allow) {
-    if (!allow && !window.confirm('Revoke consent and erase all local search indexes? Your PDFs will stay in Résumés.')) return
+    if (!allow && !window.confirm('Revoke consent and erase all local search indexes, coaching reports, interview practice, roadmaps and conversations? Your PDFs will stay in Résumés.')) return
     run(() => account('/ai/settings',{localConsent:allow},'put'),
       allow ? 'Local processing allowed.' : 'Consent revoked and indexes removed.')
   }
   return <section className="paper stack">
     <h2>AI &amp; local search</h2>
     <Load query={query}>{settings => <>
-      <p>Local search saves text excerpts and word vectors in your private workspace when you index a résumé. Revoking consent erases these indexes. Nothing is sent to an external model.</p>
+      <p>Local processing uses selected PDFs and workspace records. It stores search excerpts, vectors, coaching reports, interview answers, roadmaps and chats locally. Revoking consent deletes them. Nothing goes to an external model.</p>
+      <p>{settings.generationAvailable?'Local language model configured':'Language model off · Rules and evidence available'}</p>
+      {settings.localConsent && <Link to="/coach/REVIEW">Open career coach</Link>}
       {!settings.vectorAvailable && <p>Vector storage is unavailable on this server. You can still set your consent preference.</p>}
       <div className="row">
         <b>{settings.localConsent ? 'Local processing allowed' : 'Local processing off'}</b>
