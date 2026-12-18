@@ -1,0 +1,196 @@
+package com.careeros.ai;
+
+import java.util.*;
+import java.util.concurrent.*;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.web.server.ResponseStatusException;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import org.junit.jupiter.api.*;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.utility.DockerImageName;
+
+import static org.assertj.core.api.Assertions.*;
+
+@AutoConfigureMockMvc
+@SpringBootTest(webEnvironment=SpringBootTest.WebEnvironment.RANDOM_PORT,properties={"spring.profiles.active=local,vector","careeros.ai.per-minute=12",
+    "careeros.resume-directory=target/vector-test-files","careeros.outbox=target/vector-test-outbox"})
+class PgvectorCheck {
+    static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>(
+        DockerImageName.parse("pgvector/pgvector:0.8.2-pg18").asCompatibleSubstituteFor("postgres"))
+        .withPassword(UUID.randomUUID().toString());
+
+    @DynamicPropertySource
+    static void configure(DynamicPropertyRegistry settings) {
+        POSTGRES.start();
+        settings.add("spring.datasource.url",POSTGRES::getJdbcUrl);
+        settings.add("spring.datasource.username",POSTGRES::getUsername);
+        settings.add("spring.datasource.password",POSTGRES::getPassword);
+    }
+
+    @AfterAll static void stop() { POSTGRES.stop(); }
+
+    @Autowired JdbcTemplate db;
+
+    @org.springframework.boot.test.web.server.LocalServerPort int port;
+
+    @Test void localSearchInBrowser() throws Exception {
+        var app=java.nio.file.Path.of("../frontend").toAbsolutePath().normalize();
+        var target=java.nio.file.Path.of("target").toAbsolutePath();
+        var builder=new ProcessBuilder("node","node_modules/@playwright/test/cli.js","test","workspace.spec.js",
+            "--grep","candidate","--output",target.resolve("vector-playwright").toString())
+            .directory(app.toFile()).redirectErrorStream(true)
+            .redirectOutput(target.resolve("vector-browser.log").toFile());
+        builder.environment().put("API_TARGET","http://127.0.0.1:"+port);
+        builder.environment().put("CAREEROS_OUTBOX",target.resolve("vector-test-outbox").toString());
+        builder.environment().put("CAREEROS_VECTOR_TEST","true");
+        builder.environment().put("CAREEROS_SCREENSHOTS",target.resolve("vector-playwright").toString());
+        var browser=builder.start();
+        try {
+            assertThat(browser.waitFor(180,TimeUnit.SECONDS)).isTrue();
+            assertThat(browser.exitValue()).as("See target/vector-browser.log").isZero();
+        } finally {
+            if (browser.isAlive()) browser.destroyForcibly();
+        }
+    }
+
+    @Autowired AiPolicy policy;
+    @Autowired MockMvc mvc;
+    @Autowired com.fasterxml.jackson.databind.ObjectMapper json;
+
+    UUID user() {
+        return db.queryForObject("insert into users(email,password_hash,status) values (?,'fixture','ACTIVE') returning id",
+            UUID.class,UUID.randomUUID()+"@example.invalid");
+    }
+
+    int count(String table, UUID user) {
+        return db.queryForObject("select count(*) from "+table+" where user_id=?",Integer.class,user);
+    }
+
+    String call(UUID user, MockHttpServletRequestBuilder request, int code) throws Exception {
+        // Exercise the real cookie repository. The mock CSRF helper changes shared filter state.
+        var csrfResponse=mvc.perform(get("/api/v1/auth/csrf")).andExpect(status().isOk())
+            .andReturn().getResponse();
+        var token=json.readTree(csrfResponse.getContentAsString()).get("token").asText();
+        return mvc.perform(request.cookie(csrfResponse.getCookie("XSRF-TOKEN")).header("X-XSRF-TOKEN",token)
+            .with(jwt().jwt(j->j.subject(user.toString())).authorities(new SimpleGrantedAuthority("ROLE_USER"))))
+            .andExpect(status().is(code)).andReturn().getResponse().getContentAsString();
+    }
+
+    private String upload(UUID user) throws Exception {
+        var bytes=new java.io.ByteArrayOutputStream();
+        try (var doc=new org.apache.pdfbox.pdmodel.PDDocument()) {
+            var page=new org.apache.pdfbox.pdmodel.PDPage();
+            doc.addPage(page);
+            try (var text=new org.apache.pdfbox.pdmodel.PDPageContentStream(doc,page)) {
+                text.beginText();
+                text.setFont(new org.apache.pdfbox.pdmodel.font.PDType1Font(
+                    org.apache.pdfbox.pdmodel.font.Standard14Fonts.FontName.HELVETICA),12);
+                text.newLineAtOffset(30,760);
+                for (int i=0;i<32;i++) {
+                    text.showText(i==0?"First passage only.":i<20?"Agile collaboration and product design experience."
+                        :"Java PostgreSQL engineer sample@example.invalid");
+                    text.newLineAtOffset(0,-18);
+                }
+                text.endText();
+            }
+            doc.save(bytes);
+        }
+        var result=call(user,multipart("/api/v1/resumes").file(new org.springframework.mock.web.MockMultipartFile(
+            "file","sample.pdf","application/pdf",bytes.toByteArray())).param("name","Sample"),201);
+        return json.readTree(result).get("id").asText();
+    }
+
+    @Test void privateIndexRoundTripAndRevocation() throws Exception {
+        var alice=user();
+        var bob=user();
+        var id=upload(alice);
+        String base="/api/v1/ai/resumes/"+id;
+        var search=post(base+"/search").contentType("application/json").content("{\"query\":\"Java PostgreSQL\"}");
+        call(alice,post(base+"/index"),403);
+        policy.consent(alice,true);
+        policy.consent(bob,true);
+        call(bob,post(base+"/index"),404);
+        call(alice,search,404);
+        assertThat(call(alice,post(base+"/index"),200)).contains("\"chunks\":2");
+        call(alice,post(base+"/index"),200);
+        assertThat(count("document_embeddings",alice)).isEqualTo(2);
+        var hits=json.readTree(call(alice,search,200));
+        assertThat(hits.size()).isOne();
+        assertThat(hits.at("/0/ordinal").asInt()).isEqualTo(1);
+        assertThat(hits.at("/0/similarity").asDouble()).isPositive();
+        assertThat(hits.at("/0/excerpt").asText()).contains("Java PostgreSQL").doesNotContain("@","First passage only");
+        assertThat(call(alice,post(base+"/search").contentType("application/json").content("{\"query\":\"dentistry\"}"),200))
+            .isEqualTo("[]");
+        call(bob,post(base+"/search").contentType("application/json").content("{\"query\":\"Java\"}"),404);
+        call(bob,delete(base+"/index"),404);
+        assertThat(count("document_embeddings",alice)).isEqualTo(2);
+        assertThat(policy.settings(bob).requestsToday()).isZero();
+        assertThat(policy.settings(alice).requestsToday()).isEqualTo(4);
+        call(alice,delete(base+"/index"),204);
+        assertThat(count("document_embeddings",alice)).isZero();
+        call(alice,post(base+"/index"),200);
+        var old=policy.grant(alice);
+        policy.consent(alice,false);
+        assertThat(count("document_embeddings",alice)).isZero();
+        policy.consent(alice,true);
+        assertThatThrownBy(()->policy.reserve(alice,old,"SEARCH",1)).isInstanceOf(ResponseStatusException.class);
+        call(alice,post(base+"/index"),200);
+        call(alice,delete("/api/v1/resumes/"+id),204);
+        assertThat(count("document_embeddings",alice)).isZero();
+        assertThat(count("ai_usage",alice)).isEqualTo(6);
+        db.update("delete from users where id=?",alice);
+        assertThat(count("ai_consent",alice)+count("ai_usage",alice)).isZero();
+    }
+
+    @Test void concurrentReservationsAndUtcRollover() throws Exception {
+        UUID user=user();
+        policy.consent(user,true);
+        var grant=policy.grant(user);
+        try (var executor=Executors.newFixedThreadPool(6)) {
+            var jobs=new ArrayList<Future<Integer>>();
+            for (int i=0;i<18;i++) jobs.add(executor.submit(()->{
+                try { policy.reserve(user,grant,"SEARCH",1); return 1; }
+                catch (ResponseStatusException e) { assertThat(e.getStatusCode().value()).isEqualTo(429); return 0; }
+            }));
+            int admitted=0;
+            for (var future:jobs) admitted+=future.get(20,TimeUnit.SECONDS);
+            assertThat(admitted).isEqualTo(12);
+        }
+        db.update("update ai_usage set started_at=now()-interval '2 days' where user_id=?",user);
+        assertThat(policy.settings(user).requestsToday()).isZero();
+        policy.reserve(user,grant,"INDEX",32768);
+        policy.reserve(user,grant,"INDEX",32768);
+        assertThatThrownBy(()->policy.reserve(user,grant,"SEARCH",1)).hasMessageContaining("Daily AI limit");
+        assertThat(policy.settings(user).reservedTokens()).isEqualTo(65536);
+    }
+
+    @Test void dailyCountCannotBeResetByRegrantingConsent() {
+        UUID owner=user();
+        policy.consent(owner,true);
+        db.update("""
+            insert into ai_usage(user_id,operation,reserved_tokens,outcome)
+            select ?, 'SEARCH', 1, 'FAILED' from generate_series(1,20)
+            """,owner);
+        policy.consent(owner,false);
+        policy.consent(owner,true);
+        var grant=policy.grant(owner);
+        assertThatThrownBy(()->policy.reserve(owner,grant,"SEARCH",1)).hasMessageContaining("Daily AI limit");
+        assertThat(count("ai_usage",owner)).isEqualTo(20);
+    }
+
+    @Test void migrated() {
+        assertThat(db.queryForObject("select extversion from pg_extension where extname='vector'",String.class))
+            .isEqualTo("0.8.2");
+        assertThat(db.queryForObject("select count(*) from flyway_schema_history where success and version='6'",Integer.class)).isOne();
+    }
+}

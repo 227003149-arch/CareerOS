@@ -114,3 +114,33 @@ The first browser run failed three checks. A late identity response could overwr
 ## Remaining scope
 
 Local development only. Browser checks used Microsoft Edge. Full cross-browser and assistive-technology review remains open. Use synthetic data, including files. No hosted storage, email provider, background reminder guarantee, external feedback delivery, AI, public hosting or remote Git operations. M5 covers AI infrastructure, consent, quotas and failure handling. External accounts, services and credentials still require approval.
+
+# Milestone 5 · Local AI infrastructure
+
+18 December 2026 · Local tag `milestone-5`. Use `git show --stat milestone-5` for the exact changes.
+
+## Delivered
+
+- Added Spring AI 1.1.8 and Testcontainers 1.21.4 to backend/pom.xml. Both application packages are at 0.5.0. The backend ai package implements owner-scoped consent, metering, structured response validation, bounded model calls, local embeddings and per-version retrieval. ResumeText reuses the résumé module’s ownership and file checksum checks. Updated SecurityConfig and WorkspaceExport.
+- Added Flyway V5 for grants and attempt metadata. The optional vector profile includes V6 for pgvector and private indexed excerpts. Existing applied migrations remain unchanged. A revocation cascades to indexed passages, preserves usage and prevents stale grants from authorizing new work.
+- Added frontend/src/components/LocalAI.jsx, Settings and Résumés controls, privacy information and specific quota and request error handling. Updated component and Edge tests, CoreIT, AiGatewayTests, PgvectorCheck, scripts/check.sql and scripts/smoke.ps1. Added scripts/verify-vector.ps1 and [the local AI guide](docs/AI.md). Updated the roadmap, security, requirements, architecture, schema, acceptance criteria, learning guide, changelog and README.
+- The default local embedding model hashes word counts into a 512-dimensional vector. It needs no model weights, remote API, subscription or payment. A fixed-prompt Spring AI chat adapter is exercised only with controlled responses. See the [public provider terms review](docs/AI.md#external-provider-review) for the reason real documents stay local.
+
+## Verification
+
+| Command | Final result |
+| --- | --- |
+| npm.cmd ci --offline --no-fund --no-audit, npm.cmd run lint, npm.cmd test, npm.cmd run build | Passed. 41 Vitest tests. 459/502 lines (91.43%), 423/513 branches (82.45%). LocalAI.jsx reached 100% lines. |
+| mvn.cmd -B -ntp -f backend/pom.xml clean verify | Passed 14 tests, including 9 AI gateway checks. No skips. Packaged careeros-0.5.0.jar. |
+| scripts/smoke.ps1 | Native PostgreSQL 18 validated and applied V1–V5. All 12 integration tests passed with no skips. SQL checks, hidden actuator configuration, aggregate health and OpenAPI protection including /ai/settings passed. All 8 Playwright tests passed in 31.8 seconds. Test servers stopped. |
+| scripts/verify-vector.ps1 | All 5 PgvectorCheck tests passed on PostgreSQL 18 with pgvector 0.8.2 and Flyway V1–V6. Includes one additional Edge journey counted once in this suite. Confirmed real PDF extraction, indexing, query, isolation, deletion, consent rotation and budget enforcement. Concurrent test admitted exactly 12 of 18 calls with a test-only limit of 12. Runtime default is 5 per minute. |
+| JaCoCo after both database runs | 1072/1101 Java lines (97.37%). AI package 217/224 lines (96.88%). |
+| Browser and staged review | Inspected 1360 px desktop and 375 px mobile Settings plus mobile passage search in Edge. Reviewed staged changes and git diff --cached --check. A pattern matched the diff prefix beside a Java annotation. The source-only scan found no sensitive additions. |
+
+## Findings and fixes
+
+The first retrieval assertion assumed all adjacent lines were in separate passages. A correct match included neighboring text at a chunk boundary. Added a first-passage marker and checked the sole returned ordinal, matching content, positive similarity, redaction and absence of that marker. The first combined Edge and MockMvc run failed at registration. Replaced the test CSRF helper with a real cookie and masked header in PgvectorCheck and asserted the registration status. The browser journey then passed. The UI now distinguishes daily allowance errors from the shorter rate limit.
+
+## Remaining scope
+
+Native PostgreSQL on this workstation has no pgvector extension. The container verification used a separate database. No system extension, external account, real provider, cloud resource, remote Git operation, paid service or deployment was needed. Public artifacts came from Maven Central and anonymous Docker pulls. Local retrieval measures word overlap. Redaction is heuristic. Model token counts are conservative local reservations. No live generation, semantic model quality or provider-specific quota was verified. M6 covers the AI product workflows. Any external model use needs separate authorization and a suitable data-handling review.

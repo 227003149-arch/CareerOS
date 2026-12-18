@@ -62,9 +62,9 @@ export async function downloadResume(id, name) {
 export function describe(error) {
   const { status, data } = error.response || {}
   if (error instanceof InputError) return error.message
-  if (status === 413) return 'File too large. Choose a PDF up to 2 MiB.'
+  if (status === 413) return data?.detail || 'The request is too large.'
   if (status === 404) return 'This item is no longer available.'
-  if (status === 429) return 'Too many requests. Wait a minute and try again.'
+  if (status === 429) return data?.detail || 'Too many requests. Wait a minute and try again.'
   if (data?.fieldErrors) return Object.entries(data.fieldErrors).map(([k,v]) => k + ' ' + v).join('. ')
   return data?.detail || (status === 403 ? 'Access denied. Please try again.' : 'Unable to complete this request. Please try again.')
 }

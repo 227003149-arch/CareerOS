@@ -2,6 +2,10 @@
 
 Acceptance tests and delivery boundaries are in docs/ACCEPTANCE.md. This specification covers both releases. See ROADMAP.md for current delivery status.
 
+### Local M5 scope
+
+Provide the Spring AI model boundary, internal structured response validation, local embedding and owner-scoped pgvector retrieval for a selected résumé version. Require explicit local opt-in, support revocation, limit work per user and handle provider failures. Keep external processing disabled until a separate authorization and terms review. Verify both native PostgreSQL without the extension and the optional vector profile using [the M5 checks](docs/AI.md). Generated product features remain in M6.
+
 ### Local M4 scope
 
 Provide the public landing page, privacy and terms, local feedback download, protected navigation, dashboard, applications, interview calendar, skills, goals, résumé versions, notifications and settings. Use the M3 contracts and the local M2 identity flow. Include keyboard-operable controls, mobile and tablet layouts, dark mode, failure recovery and confirmations. AI recommendations, discovery, community and administration remain in later milestones.

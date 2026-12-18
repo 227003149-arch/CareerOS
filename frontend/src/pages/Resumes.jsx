@@ -1,3 +1,4 @@
+import { ResumeSearch } from '../components/LocalAI'
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Download, FileText, Plus, Star } from 'lucide-react'
@@ -66,7 +67,7 @@ export default function Resumes() {
           <h2>{item.name}</h2>
           <small>Version {item.version} · {Math.ceil(item.sizeBytes/1024)} KB · {date(item.createdAt,true)}</small>
           <div className="group"><Link to={'/resumes?seriesId='+item.seriesId}>Versions</Link>
-            {['Rename','New version','View text'].map(mode=><button key={mode} onClick={()=>edit({...item,mode})}>{mode}</button>)}</div>
+            {['Rename','New version','View text','Local search'].map(mode=><button key={mode} onClick={()=>edit({...item,mode})}>{mode}</button>)}</div>
           <div className="tools row">
             <button className="group" disabled={busy} onClick={()=>run(()=>downloadResume(item.id,item.name))}><Download/> Download</button>
             <Remove path={path} what={item.name+' v'+item.version+' and detach it from linked applications'} done={()=>write({})}/>
@@ -76,6 +77,6 @@ export default function Resumes() {
       {!result.items.length && <Empty>No résumés found.</Empty>}
       <Pager result={result} go={page=>write({...Object.fromEntries(params),page})}/>
     </>}</Load>
-    {doc && (doc.mode==='View text'?<Extract id={doc.id} close={close}/>:<Upload doc={doc} close={close}/>)}
+    {doc && (doc.mode==='Local search'?<ResumeSearch doc={doc} close={close}/>:doc.mode==='View text'?<Extract id={doc.id} close={close}/>:<Upload doc={doc} close={close}/>)}
   </>
 }

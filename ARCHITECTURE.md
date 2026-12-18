@@ -28,7 +28,7 @@ sequenceDiagram
 
 React Router maps / to the landing page, /status to live health and unknown locations to a public recovery page. Components render state, services use Axios, Tailwind provides styling and Lucide supplies icons. A timeout, malformed body or failed request yields a retry action. Vite proxies the exact health path and /api/v1/. Production will need same-origin routing. Actuator is operational infrastructure outside the business API.
 
-Spring Boot 3.5 and Springdoc 2.8 run together under Java 21 with JUnit 5. Local native PostgreSQL tests exercise the actual engine without depending on registry accounts. Testcontainers and pgvector follow when vector queries need them. Maven manages aligned versions and npm locks the frontend tree.
+Spring Boot 3.5 and Springdoc 2.8 run together under Java 21 with JUnit 5. Local native PostgreSQL tests exercise the actual engine without depending on registry accounts. A separate Testcontainers suite starts PostgreSQL 18 with pgvector for the vector profile. Maven manages aligned versions and npm locks the frontend tree.
 
 ## Identity implementation
 
@@ -59,7 +59,11 @@ Registration creates a pending USER with an adaptive hash. Single-use verificati
 
 See [schema and ER diagram](docs/DATABASE.md). Flyway owns DDL. Hibernate validates mapped entities as they arrive. V1 introduces the identity root. Future migrations accompany the owning feature so planned tables can evolve before deployment.
 
-For AI, a feature calls a provider-neutral service with an owner and purpose. Check consent, daily budget, size and deadline before any external call. Parse private PDFs locally, redact, chunk, embed and persist by owner, source version and model. Retrieve within that owner and permitted scope before ranking. Treat retrieved text as data. Validate structured output, attach citations and label estimates. Invalidate old vectors on changes. Bound retries and disable paid fallback. No provider is connected.
+### AI processing
+
+The [M5 API](docs/AI.md) uses separate consent, model and persistence boundaries. A grant identifies one period of local consent. New grants get a new UUID. The service verifies consent before extracting an owner-checked PDF and again before storing or returning model work. The V6 foreign keys bind each passage to both the owner’s grant and the immutable résumé version. The local model implements Spring AI EmbeddingModel using deterministic word counts. A parameterized pgvector query restricts the owner, version, grant and model before ordering by cosine distance. Exact scans suit one small version. No shared approximate index is required.
+
+AiPolicy uses a short transaction and owner lock to count and reserve attempts. AiGateway runs the model outside that lock on a bounded executor and records the outcome independently. Only explicitly transient failures can retry within the original deadline. The SpringModels adapter provides a fixed system instruction and separate untrusted message for controlled ChatModel tests. The runtime has no chat backend, tool execution, paid fallback or public prompt endpoint. M6 adds grounded product workflows and citation checks. A future external model requires new provider-specific authorization and consent.
 
 ## Delivery design
 

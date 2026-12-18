@@ -1,6 +1,6 @@
 # Acceptance criteria
 
-[Product specification](../REQUIREMENTS.md) lists every field, status and page. The following checks define release gates. Each workflow requires a happy path and a failure test. The local build includes M1 through M4. [Core API contracts](CORE_API.md) describe the tested backend. M4 covers the corresponding user interface. Real mailbox delivery awaits provider approval.
+[Product specification](../REQUIREMENTS.md) lists every field, status and page. The following checks define release gates. Each workflow requires a happy path and a failure test. The local build includes M1 through M5. [Core API contracts](CORE_API.md) describe the tested backend. M4 covers the corresponding user interface. Real mailbox delivery awaits provider approval.
 
 | Scope | Observable result |
 | --- | --- |
@@ -12,6 +12,7 @@
 | M4 workspace | Verify that private URLs redirect signed-out visitors. After sign-in, upload a sample PDF, link a role, edit it, change the board stage, schedule an interview, open the calendar, update learning and complete a goal. Verify saved state after reload, inbox read state, preferences, dashboard data, mobile navigation, deletion cancellation and logout. |
 | Public UI | Landing, terms, privacy and feedback work locally. Test narrow, tablet and desktop widths, theme persistence, keyboard access, failure handling and a recovery path from unknown URLs. |
 | Administration | Only ADMIN can moderate and change account status. Record actions without exposing private files, chats or hashes. |
-| AI | Test consent denial, quota exhaustion, prompt injection, isolation, deletion and provider outage. Analyses cite supplied evidence. ATS estimates explain scoring. Interview feedback and roadmaps validate against schemas. |
+| M5 infrastructure | Deny unconsented work. Bound input, output, time, concurrent work and daily use. Confirm admission under concurrent requests, UTC rollover, consent invalidation, cross-user isolation, deletion, malformed model output and transient failure handling. Verify the native mode plus real PDF indexing and retrieval with Testcontainers and Edge. |
+| M6 AI features | Test consent denial, quota exhaustion, prompt injection, isolation, deletion and provider outage. Analyses cite supplied evidence. ATS estimates explain scoring. Interview feedback and roadmaps validate against schemas. |
 | Discovery and community | Imported links work without a provider. Recommendations explain ranking. Public profiles are opt-in. Reports and moderation never grant access to private data. |
 | Release | Verify keyboard and responsive journeys, accessibility, error recovery, dependency checks, restore drill, migration integrity, deployment gates and ₹0 terms. No paid fallback. |

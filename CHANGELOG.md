@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0 · 2026-12-18
+
+- Added Spring AI and a local word-based embedding model, opt-in per-version résumé indexing, pgvector search and removal.
+- Added private consent and usage controls, atomic per-account limits, bounded model execution, input filtering and strict response parsing.
+- Added V5 for native installations and V6 for the optional vector profile. Added Testcontainers and Edge verification for vector-enabled workflows. External models remain disabled.
+
 ## 0.4.0 · 2026-12-18
 
 - Added a responsive landing page, local feedback export, privacy, terms and light and dark themes. Live service status moved to /status.

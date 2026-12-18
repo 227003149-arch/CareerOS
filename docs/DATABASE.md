@@ -1,6 +1,6 @@
 # PostgreSQL design
 
-M2 adds user_profiles, sessions, refresh_tokens and action_tokens to users and Flyway history. [V2](../backend/src/main/resources/db/migration/V2__identity.sql) defines the implemented constraints. Profiles share the user primary key. Each session is a refresh family. Its child tokens use digests as keys. Action codes are replaced per user and purpose and deleted on use. [V1](../backend/src/main/resources/db/migration/V1__create_users.sql) is authoritative. [V3](../backend/src/main/resources/db/migration/V3__career_workspace.sql) adds tracking, interviews, skill links and roles, goal milestones, résumé versions, deletion queue, inbox and preferences. [V4](../backend/src/main/resources/db/migration/V4__workspace_views.sql) defines the read views for deadlines and recent activity. Jobs, AI, community and moderation remain planned. Every independent row has a UUID primary key and creation timestamp. Mutable rows track updated_at. Use timestamptz for instants, date for calendar deadlines and an IANA zone for scheduled local events. Fields are required except where marked optional. Index all referencing keys.
+M2 adds user_profiles, sessions, refresh_tokens and action_tokens to users and Flyway history. [V2](../backend/src/main/resources/db/migration/V2__identity.sql) defines the implemented constraints. Profiles share the user primary key. Each session is a refresh family. Its child tokens use digests as keys. Action codes are replaced per user and purpose and deleted on use. [V1](../backend/src/main/resources/db/migration/V1__create_users.sql) is authoritative. [V3](../backend/src/main/resources/db/migration/V3__career_workspace.sql) adds tracking, interviews, skill links and roles, goal milestones, résumé versions, deletion queue, inbox and preferences. [V4](../backend/src/main/resources/db/migration/V4__workspace_views.sql) defines the read views for deadlines and recent activity. [V5](../backend/src/main/resources/db/migration/V5__ai_controls.sql) adds local consent grants and attempt history. [V6](../backend/src/main/resources/db/vector/V6__resume_vectors.sql) adds the extension and 512-dimensional résumé passages for the vector profile. Jobs, generative features, community and moderation remain planned. Use timestamptz for instants, date for calendar deadlines and an IANA zone for scheduled local events. Fields are required except where marked optional. Index all referencing keys.
 
 ```mermaid
 erDiagram
@@ -28,8 +28,9 @@ erDiagram
   AI_INTERVIEW_SESSIONS ||--o{ AI_INTERVIEW_QUESTIONS : contains
   USERS ||--o{ AI_CHAT_SESSIONS : starts
   AI_CHAT_SESSIONS ||--o{ AI_CHAT_MESSAGES : contains
-  USERS ||--o{ DOCUMENT_SOURCES : owns
-  DOCUMENT_SOURCES ||--o{ DOCUMENT_EMBEDDINGS : chunks
+  USERS ||--o| AI_CONSENT : grants
+  AI_CONSENT ||--o{ DOCUMENT_EMBEDDINGS : permits
+  RESUMES ||--o{ DOCUMENT_EMBEDDINGS : chunks
   USERS ||--o{ AI_USAGE : consumes
   USERS ||--o{ NOTIFICATIONS : receives
   USERS ||--o| NOTIFICATION_PREFERENCES : selects
@@ -49,7 +50,7 @@ erDiagram
 | Resumes | Immutable PDF content, editable names and defaults. The UUID identifies the private object. A series counter assigns never-reused version numbers within each series. Unique (user_id,series_id,version), size, SHA-256 checksum and a partial unique default per user. No file bytes. Composite FKs on (user_id,id) prevent attachments across owners. Unlink before deletion. |
 | Learning | skills unique per owner and normalized name. Store proficiency, learning state and progress constrained to 0–100. Child resources reference skill. Goals have priority, deadline and ordered milestones. Roadmap items unique by (roadmap_id,position). |
 | Jobs | Listings keyed by source and external ID, private imports scoped to owner. saved_jobs unique per owner/listing. Keep application snapshot when a listing expires. |
-| AI | Analysis references resume version, model, method and validated output. Questions/messages unique per session and sequence. Explicit owner-scoped source links, version, model, chunk ordinal and vector. Choose dimensions with embedding provider. Index owner and source before similarity tuning. Usage uniquely keyed by owner, UTC day and operation with atomic quota reservation. |
+| AI | Analysis references resume version, model, method and validated output. Questions/messages unique per session and sequence. Explicit owner-scoped source links, version, model, chunk ordinal and vector. The composite primary key orders passages by owner, version, model and ordinal. Deleting either grant or source cascades to its passages. Each attempt has its own UUID. An owner and time index supports UTC day and rolling minute checks. Usage survives revocation and cascades on account deletion. |
 | Messaging | One preference row per owner with an IANA zone and one switch per in-app category. Deduplicate notifications by owner and event key. Index unread by user and creation time. |
 | Community | Author FKs on posts and comments. Likes unique per user/post. Reports require exactly one post or comment FK, reporter and moderation state. Audit records retain action, timestamp and pseudonymous target with nullable actor. |
 

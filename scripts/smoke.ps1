@@ -13,7 +13,7 @@ $env:DB_URL = 'jdbc:postgresql://127.0.0.1:15432/postgres'
 $env:SPRING_PROFILES_ACTIVE = 'local'
 $env:PORT = '18080'
 $env:API_TARGET = 'http://127.0.0.1:18080'
-$jar = "$root/backend/target/careeros-0.3.0.jar"
+$jar = "$root/backend/target/careeros-0.5.0.jar"
 $env:CAREEROS_OUTBOX = Join-Path $work "outbox"
 $env:RESUME_DIRECTORY = Join-Path $work "private-files"
 $pgStarted = $false
@@ -52,7 +52,7 @@ try {
             throw "Incorrect OpenAPI contract for $resource"
         }
     }
-    foreach ($path in 'resumes','notifications','dashboard') {
+    foreach ($path in 'resumes','notifications','dashboard','ai/settings') {
         if (!$spec.paths."/api/v1/$path".get.security) { throw "Missing protected GET /$path" }
     }
     Write-Output 'OpenAPI schemas and authorization passed.'

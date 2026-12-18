@@ -36,6 +36,7 @@ beforeEach(()=>{
   HTMLDialogElement.prototype.showModal=function(){this.open=true}
   HTMLDialogElement.prototype.close=function(){this.open=false}
   data={
+    '/ai/settings':{localConsent:false,vectorAvailable:false,requestsToday:0,dailyLimit:20,reservedTokens:0,tokenLimit:65536,perMinute:5},
     '/me':{profile:{fullName:'Avery Lee'}},
     '/applications':{results:list(job)},
     '/applications/a':job,'/applications/a/history':list({id:'h',status:'SAVED'}),
@@ -328,4 +329,57 @@ it('rejects an encoded path segment before requesting a private record',async ()
   show(<ApplicationPage mode="details"/>,'/applications/invalid%2Fpath','/applications/:id')
   await see('Invalid application address.')
   expect(account.mock.calls).toEqual([['/me']])
+})
+
+it('stores only local consent and requires confirmation before erasing indexes',async ()=>{
+  data['/notifications/preferences']={timeZone:'UTC'}
+  show(<Settings/>)
+  await see('Local processing off')
+  expect(screen.getByText(/Vector storage is unavailable/)).toBeTruthy()
+  data['/ai/settings']={...data['/ai/settings'],localConsent:true,vectorAvailable:true}
+  click('Allow local processing')
+  await sent('/ai/settings',{localConsent:true},'put')
+  await see('Search a résumé')
+  vi.spyOn(window,'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true)
+  click('Revoke consent')
+  expect(account).not.toHaveBeenCalledWith('/ai/settings',{localConsent:false},'put')
+  click('Revoke consent')
+  await sent('/ai/settings',{localConsent:false},'put')
+  await see('Consent revoked and indexes removed.')
+})
+
+it('blocks indexing when consent is missing',async ()=>{
+  data['/ai/settings'].vectorAvailable=true
+  show(<Resumes/>)
+  await see('Design')
+  click('Local search')
+  await see('Review AI settings')
+  expect(screen.queryByText('Index this version')).toBeNull()
+})
+
+it('searches a single version, renders literal text and clears stale matches after failures',async ()=>{
+  data['/ai/settings']={...data['/ai/settings'],localConsent:true,vectorAvailable:true}
+  show(<Resumes/>)
+  await see('Design')
+  click('Local search')
+  await see('Index this version')
+  click('Index this version')
+  await sent('/ai/resumes/r/index',{},'post')
+  await see('Ready to search.')
+  change('Search this version','Java')
+  account.mockResolvedValueOnce([{ordinal:0,excerpt:'<b>Java</b>'}])
+  click('Find passages')
+  await sent('/ai/resumes/r/search',{query:'Java'},'post')
+  await see('<b>Java</b>')
+  account.mockRejectedValueOnce({response:{status:429,data:{detail:'Daily AI limit reached.'}}})
+  click('Find passages')
+  await see('Daily AI limit reached.')
+  expect(screen.queryByText('<b>Java</b>')).toBeNull()
+  account.mockResolvedValueOnce([])
+  click('Find passages')
+  await see('No matching passages.')
+  vi.spyOn(window,'confirm').mockReturnValueOnce(true)
+  click('Remove index')
+  await sent('/ai/resumes/r/index',{},'delete')
+  await see('Index removed.')
 })

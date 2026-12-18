@@ -37,6 +37,25 @@ class CoreIT {
 
     static final String SKILLS=API+"/skills", GOALS=API+"/goals";
 
+    @Test void localConsentIsPrivateAndNeverEnablesExternalProcessing() throws Exception {
+        var path=API+"/ai/settings";
+        mvc.perform(get(path)).andExpect(status().isUnauthorized());
+        assertThat(read(path).get("localConsent").asBoolean()).isFalse();
+        String index=API+"/ai/resumes/"+UUID.randomUUID()+"/index";
+        call(owner,post(index),null,403);
+        call(owner,put(path),Map.of("localConsent",true,"external",true),400);
+        call(owner,put(path),Map.of(),400);
+        var saved=call(owner,put(path),Map.of("localConsent",true),200);
+        assertThat(saved.path("localConsent").asBoolean()).isTrue();
+        assertThat(saved.path("generationAvailable").asBoolean()).isFalse();
+        assertThat(saved.path("vectorAvailable").asBoolean()).isFalse();
+        assertThat(call(other,get(path),null,200).path("localConsent").asBoolean()).isFalse();
+        call(owner,post(index),null,503);
+        assertThat(read(API+"/me/export").at("/workspace/ai_consent/0").has("granted_at")).isTrue();
+        call(owner,put(path),Map.of("localConsent",false),200);
+        assertThat(read(path).path("requestsToday").asInt()).isZero();
+    }
+
     @Test void skillsAndMilestones() throws Exception {
         var skill=new HashMap<String,Object>(Map.of("name","Java","category","Languages","proficiency","BEGINNER",
             "progress",0,"requiredFor",List.of("Developer","developer"),"resources",List.of("https://example.invalid/java")));

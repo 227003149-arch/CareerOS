@@ -1,3 +1,4 @@
+import { AISettings } from '../components/LocalAI'
 import { Link } from 'react-router-dom'
 import { useState } from 'react'
 import { useAction, useData } from '../context/Workspace'
@@ -52,12 +53,15 @@ export function Settings() {
           <button className="btn" disabled={busy}>Save preferences</button>
         </form>}</Load>
       </section>
-      <section className="paper stack"><h2>Appearance &amp; privacy</h2>
-        <div className="row">Dark mode <Theme/></div>
-        <Link to="/profile">Profile, password &amp; export</Link>
-        <Link to="/privacy">Privacy notice</Link>
-        <p>Only you can access your workspace through the app. External AI and email delivery are disabled.</p>
-      </section>
+      <div className="stack">
+        <AISettings/>
+        <section className="paper stack"><h2>Appearance &amp; privacy</h2>
+          <div className="row">Dark mode <Theme/></div>
+          <Link to="/profile">Profile, password &amp; export</Link>
+          <Link to="/privacy">Privacy notice</Link>
+          <p>Only you can access your workspace through the app. External AI and email delivery are disabled.</p>
+        </section>
+      </div>
     </div>
   </>
 }

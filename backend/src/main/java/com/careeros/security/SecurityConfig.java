@@ -44,7 +44,7 @@ public class SecurityConfig {
                 auth.requestMatchers("/api/v1/me","/api/v1/me/**",
                     "/api/v1/applications/**", "/api/v1/interviews/**", "/api/v1/skills/**",
                     "/api/v1/goals/**", "/api/v1/resumes/**", "/api/v1/dashboard",
-                    "/api/v1/notifications/**").hasAnyRole("USER","ADMIN");
+                    "/api/v1/notifications/**", "/api/v1/ai/**").hasAnyRole("USER","ADMIN");
                 if (docsEnabled) {
                     auth.requestMatchers(HttpMethod.GET, "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll();
                 }

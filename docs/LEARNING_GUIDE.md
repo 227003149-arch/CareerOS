@@ -28,3 +28,12 @@ Follow Auth.jsx → services/account.js → SecurityConfig → AuthController �
 4. Read Trackers.jsx and monthRange. Compare a local interview time with an application deadline. Why can treating a date-only deadline as UTC midnight move it to the previous day?
 5. Open Dashboard.jsx. Compare the Recharts series with its text view and the V4 activity projection. Explain why the code loads the chart bundle only for the dashboard.
 6. Read tests/workspace.test.jsx and tests/workspace.spec.js. The first controls service responses to reproduce failures. The second exercises Edge, the proxy, Java and PostgreSQL together. Try tracing why a checkbox click and the persisted checked state are separate events.
+
+## Milestone 5 · Trace one search
+
+1. Read [the local AI guide](AI.md) and the Settings panel in frontend/src/components/LocalAI.jsx. Why do consent, storage readiness and generation availability need independent states?
+2. Follow an index request from AiController to ResumeIndex and ResumeText. Find the owner filter, checksum, limits, redaction and passage splitting. Compare the data retained in V5 and V6. Why give a new grant a fresh UUID?
+3. Read AiPolicy and AiRepository alongside PgvectorCheck.concurrentReservationsAndUtcRollover. Explain how two requests can race on a count and how the user lock and a short independent transaction prevent over-admission.
+4. Read ModelProvider, SpringModels and AiGateway. Compare a transient failure, a timeout and a malformed JSON response. Identify when each is retried or charged. Explain why cancelling a Future cannot guarantee an external service stopped work.
+5. Trace LocalEmbeddings and VectorRepository.nearest. Try “Java” and “JVM” against a document containing only the former. Explain cosine distance, collisions, exact word filtering and why a learned embedding would require reindexing.
+6. Compare AiGatewayTests, CoreIT and PgvectorCheck. Distinguish a mocked ChatModel contract from a working local search and a live provider integration. Explain how to prove that removing a grant prevents a delayed result from being stored.

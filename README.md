@@ -1,6 +1,6 @@
 # CareerOS
 
-A career workspace for job seekers. Milestone 1 provides the working connection from a React status page to a Spring Boot API backed by PostgreSQL. The status button checks the real service. Milestone 2 adds local registration, verification, session management, password recovery and private profiles. Milestone 3 adds the [core REST API](docs/CORE_API.md) for applications, interviews, skills, goals, private résumés, dashboard metrics and in-app notifications. Milestone 4 connects these records to a responsive workspace with light and dark themes. See [the roadmap](ROADMAP.md) for remaining modules.
+A career workspace for job seekers. Milestone 1 provides the working connection from a React status page to a Spring Boot API backed by PostgreSQL. The status button checks the real service. Milestone 2 adds local registration, verification, session management, password recovery and private profiles. Milestone 3 adds the [core REST API](docs/CORE_API.md) for applications, interviews, skills, goals, private résumés, dashboard metrics and in-app notifications. Milestone 4 connects these records to a responsive workspace with light and dark themes. Milestone 5 adds opt-in local résumé search, consent and usage budgets. See [the roadmap](ROADMAP.md) for remaining modules.
 
 ## Try an account
 
@@ -16,6 +16,10 @@ Open [the landing page](http://127.0.0.1:5173/) or [system status](http://127.0.
 4. Record a skill and a goal. Check off a milestone and revisit the dashboard. Open **Notifications** to see current reminders and **Settings** to change categories.
 5. Use the account menu for profile, export and sign-out. The public feedback form saves a text file on your device. It has no external destination.
 
+## Local AI infrastructure
+
+Read the [AI workflow, limits and API guide](docs/AI.md). **Settings → AI & local search** lets you review usage and allow or revoke local processing. The native setup needs no new system software. Indexing and search require a dedicated pgvector-capable database with the local,vector profiles. Generative models and external data transfer are disabled. The local embedding implementation matches words in the selected version.
+
 ## Quick verification on Windows
 
 Use Java 21, Maven 3.9, Node 24 LTS, npm 11, PowerShell 7.4+, PostgreSQL 18 binaries and Edge. From the repository root run these commands in PowerShell.
@@ -30,6 +34,8 @@ npm run build
 Pop-Location
 pwsh -NoProfile -File scripts/smoke.ps1
 ```
+
+For the full M5 check, run `pwsh -NoProfile -File scripts/verify-vector.ps1` after the smoke script exits. It uses the local Docker Desktop Linux engine, isolated Testcontainers PostgreSQL with pgvector and an additional Edge journey. The first run needs public anonymous image downloads. See [test details](docs/AI.md).
 
 If pwsh is unavailable on PATH, run the smoke script in a fresh PowerShell 7.4+ session. Override -PgBin for a different PostgreSQL bin folder. The script uses ports 15432, 18080 and 15173 on loopback. It creates a separate SCRAM cluster under backend/target, runs all *IT suites via Maven, checks SQL, health, access controls and OpenAPI, runs Playwright and stops its own servers. Use `pwsh -NoProfile -File scripts/smoke.ps1 -IntegrationOnly` for PostgreSQL tests without the browser phase. The next Maven clean clears generated test files. Do not run clean while testing. Reports are under backend/target/site/jacoco, frontend/coverage and frontend/test-results.
 

@@ -5,8 +5,8 @@
 - [x] M2 · Local registration, verification, login, session rotation, password recovery, roles, profiles and ownership tests. Email delivery awaits provider approval.
 - [x] M3 · Local core backend with [application, interview, skill, goal, résumé, dashboard and inbox APIs](docs/CORE_API.md), export and Flyway V3–V4.
 - [x] M4 · Responsive landing page and core workspace connected to the local API. Verified dashboard, trackers, calendar, private résumés, inbox, settings and mobile workflows in Edge.
-- [ ] M5 · Next up — Spring AI, provider boundary, consent, quotas, pgvector and Testcontainers.
-- [ ] M6 · Resume and ATS analysis, interview practice, skill gaps, roadmaps and grounded chat.
+- [x] M5 · [Local Spring AI infrastructure](docs/AI.md), consent and usage controls, word-based résumé embeddings, pgvector search and Testcontainers verification. External generation remains disabled.
+- [ ] M6 · Next up — Resume and ATS analysis, interview practice, skill gaps, roadmaps and grounded chat.
 - [ ] M7 · Job discovery and matching, community, notifications and moderation.
 - [ ] M8 · Security review and cross-module isolation.
 - [ ] M9 · Full regression, coverage gates, dependency and secret checks.
