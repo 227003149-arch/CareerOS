@@ -26,11 +26,11 @@ function renew() {
   return renewal
 }
 
-export async function account(path = '/me', data, method = 'get') {
+export async function account(path = '/me', data, method = 'get', options = {}) {
   const previous = access
   if (!access) await renew()
   const request = () => method === 'get'
-    ? http.get(path, { headers: { Authorization: 'Bearer ' + access } }).then(r => r.data)
+    ? http.get(path, { ...options, headers: { Authorization: 'Bearer ' + access } }).then(r => r.data)
     : submit(path, data, method, access)
   try {
     return await request()
@@ -46,8 +46,24 @@ export async function account(path = '/me', data, method = 'get') {
   }
 }
 
+export class InputError extends Error {}
+
+export async function downloadResume(id, name) {
+  const { url } = await account('/resumes/'+id+'/link', {}, 'post')
+  if (!url.startsWith('/api/v1/resumes/'+id+'/download?')) throw new InputError('Invalid download link.')
+  const file = await account(url.slice(7), undefined, 'get', { responseType:'blob' })
+  const link = document.createElement('a')
+  link.href = URL.createObjectURL(file)
+  link.download = name + '.pdf'
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000)
+}
+
 export function describe(error) {
   const { status, data } = error.response || {}
+  if (error instanceof InputError) return error.message
+  if (status === 413) return 'File too large. Choose a PDF up to 2 MiB.'
+  if (status === 404) return 'This item is no longer available.'
   if (status === 429) return 'Too many requests. Wait a minute and try again.'
   if (data?.fieldErrors) return Object.entries(data.fieldErrors).map(([k,v]) => k + ' ' + v).join('. ')
   return data?.detail || (status === 403 ? 'Access denied. Please try again.' : 'Unable to complete this request. Please try again.')

@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test'
 for (const width of [375, 768, 1440]) {
   test(`live database status at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 840 })
-    await page.goto('/')
+    await page.goto('/status')
     const heading = page.getByRole('heading', { name: 'Workspace online' })
     await expect(heading).toBeVisible()
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)

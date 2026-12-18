@@ -1,6 +1,6 @@
 # Acceptance criteria
 
-[Product specification](../REQUIREMENTS.md) lists every field, status and page. The following checks define release gates. Each workflow requires a happy path and a failure test. M1, local M2 and the M3 backend are implemented. [Core API contracts](CORE_API.md) describe the tested backend. M4 covers the corresponding user interface. Real mailbox delivery awaits provider approval.
+[Product specification](../REQUIREMENTS.md) lists every field, status and page. The following checks define release gates. Each workflow requires a happy path and a failure test. The local build includes M1 through M4. [Core API contracts](CORE_API.md) describe the tested backend. M4 covers the corresponding user interface. Real mailbox delivery awaits provider approval.
 
 | Scope | Observable result |
 | --- | --- |
@@ -9,6 +9,8 @@
 | Applications and interviews | Two users see only their own applications, history and attached resumes. Filters and pagination agree with Kanban counts. Rescheduled interviews display correctly across time zones. |
 | Skills, goals and dashboard | Changes survive reload. Milestone completion changes progress and counts. Empty users see no fabricated data. Reminders respect preferences and deduplication. |
 | Files | Reject invalid signatures and PDFs above 2 MB. Enforce quota and ownership on every operation. Expired links and deleted versions cannot be reused. |
+| M4 workspace | Verify that private URLs redirect signed-out visitors. After sign-in, upload a sample PDF, link a role, edit it, change the board stage, schedule an interview, open the calendar, update learning and complete a goal. Verify saved state after reload, inbox read state, preferences, dashboard data, mobile navigation, deletion cancellation and logout. |
+| Public UI | Landing, terms, privacy and feedback work locally. Test narrow, tablet and desktop widths, theme persistence, keyboard access, failure handling and a recovery path from unknown URLs. |
 | Administration | Only ADMIN can moderate and change account status. Record actions without exposing private files, chats or hashes. |
 | AI | Test consent denial, quota exhaustion, prompt injection, isolation, deletion and provider outage. Analyses cite supplied evidence. ATS estimates explain scoring. Interview feedback and roadmaps validate against schemas. |
 | Discovery and community | Imported links work without a provider. Recommendations explain ranking. Public profiles are opt-in. Reports and moderation never grant access to private data. |

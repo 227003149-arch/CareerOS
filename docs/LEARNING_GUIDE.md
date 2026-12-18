@@ -19,3 +19,12 @@
 ## Identity walkthrough
 
 Follow Auth.jsx → services/account.js → SecurityConfig → AuthController → IdentityService → IdentityStore. Compare the cookie with the short-lived bearer credential. Trace a replay through refresh and ask why throwing a transaction exception before revocation commits would be dangerous. Then read IdentityIT, the profile ownership query and the browser recovery test. Explain why the database uniqueness constraint is necessary even if the form checks availability.
+
+## Milestone 4 · Follow a dashboard interaction
+
+1. Start with frontend/src/main.jsx and layouts/Shell.jsx. Follow the private route from /me to Outlet. Compare a failed identity request with a missing application. Why must the API check ownership independently?
+2. In context/Workspace.jsx, trace a stage change from Applications.jsx to the authenticated client and back to each board column. Why ignore a late response when a filter changes?
+3. Compare components/Editor.jsx and utils/workspace.js with [the JSON contracts](CORE_API.md). Try editing one optional field, then clearing it. How do the browser and backend handle null, a number and a list?
+4. Read Trackers.jsx and monthRange. Compare a local interview time with an application deadline. Why can treating a date-only deadline as UTC midnight move it to the previous day?
+5. Open Dashboard.jsx. Compare the Recharts series with its text view and the V4 activity projection. Explain why the code loads the chart bundle only for the dashboard.
+6. Read tests/workspace.test.jsx and tests/workspace.spec.js. The first controls service responses to reproduce failures. The second exercises Edge, the proxy, Java and PostgreSQL together. Try tracing why a checkbox click and the persisted checked state are separate events.

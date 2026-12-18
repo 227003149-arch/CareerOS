@@ -5,7 +5,7 @@ import { useForm } from 'react-hook-form'
 import { submit, describe, forget } from '../services/account'
 
 const flows = {
-  login: ['Welcome back', 'Sign in', ['email', 'password'], 'profile'],
+  login: ['Welcome back', 'Sign in', ['email', 'password'], 'dashboard'],
   register: ['Create your account', 'Create account', ['fullName', 'email', 'password'], 'verify'],
   verify: ['Verify your email', 'Verify email', ['code'], 'login'],
   resend: ['Request another code', 'Request code', ['email'], 'verify'],
@@ -58,7 +58,7 @@ export default function Auth({ mode }) {
           {login ? <><Link to="/register">Create account</Link><Link to="/forgot">Forgot password?</Link></> : <Link to="/login">Back to sign in</Link>}
           {mode === 'verify' && <Link to="/resend">Request another code</Link>}
           {login && <Link to="/verify">Verify email</Link>}
-          <Link to="/">System status</Link>
+          <Link to="/">Home</Link><Link to="/status">System status</Link>
         </nav>
       </section>
     </div>

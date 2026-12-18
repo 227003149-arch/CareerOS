@@ -1,10 +1,20 @@
 # CareerOS
 
-A career workspace for job seekers. Milestone 1 provides the working connection from a React status page to a Spring Boot API backed by PostgreSQL. The status button checks the real service. Milestone 2 adds local registration, verification, session management, password recovery and private profiles. Milestone 3 adds the [core REST API](docs/CORE_API.md) for applications, interviews, skills, goals, private résumés, dashboard metrics and in-app notifications. The core web screens are planned for M4. See [the roadmap](ROADMAP.md) for remaining modules.
+A career workspace for job seekers. Milestone 1 provides the working connection from a React status page to a Spring Boot API backed by PostgreSQL. The status button checks the real service. Milestone 2 adds local registration, verification, session management, password recovery and private profiles. Milestone 3 adds the [core REST API](docs/CORE_API.md) for applications, interviews, skills, goals, private résumés, dashboard metrics and in-app notifications. Milestone 4 connects these records to a responsive workspace with light and dark themes. See [the roadmap](ROADMAP.md) for remaining modules.
 
 ## Try an account
 
 After starting both processes below, open [Sign in](http://127.0.0.1:5173/login). See the [local verification walkthrough and API contract](docs/IDENTITY.md). Real email delivery is unconfigured. Use test addresses only. The local inbox defaults to ~/.careeros/outbox and can be overridden with CAREEROS_OUTBOX. Keep this private directory outside the repository and OneDrive.
+
+## Explore the workspace
+
+Open [the landing page](http://127.0.0.1:5173/) or [system status](http://127.0.0.1:5173/status). Sign in to open the [dashboard](http://127.0.0.1:5173/dashboard). Start with synthetic records.
+
+1. Upload a sample PDF under **Résumés**. The first version becomes the default. Check its extracted text before linking it to an application.
+2. Add an application, open its details and schedule an interview. Use the stage selector on a list row or board card to move it. The board scrolls horizontally and each column has its own pages.
+3. Use **Interviews → Calendar** to edit a session in your browser’s time zone. Settings controls the time zone for deadline reminders and dashboard activity.
+4. Record a skill and a goal. Check off a milestone and revisit the dashboard. Open **Notifications** to see current reminders and **Settings** to change categories.
+5. Use the account menu for profile, export and sign-out. The public feedback form saves a text file on your device. It has no external destination.
 
 ## Quick verification on Windows
 

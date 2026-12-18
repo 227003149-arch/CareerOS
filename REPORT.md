@@ -83,3 +83,34 @@ An inaccessible enum broke Spring Data group projections. Made the application s
 ## Remaining scope
 
 M4 builds the core web screens, visual board, calendar, charts and confirmations. The current dashboard and inbox refresh in-app reminders on demand. There is no background email guarantee. External storage, real email, job recommendations and AI stay on later milestones. Local files use OS permissions, with no malware scanner, parsing sandbox or encryption at rest. Public deployment and a full security or dependency audit remain pending. No external account access, paid activation or production database migration occurred.
+
+# Milestone 4 · Core frontend
+
+18 December 2026 · Local tag `milestone-4`. Use `git show --stat milestone-4` for the commit and complete inventory.
+
+## Delivered
+
+- React JavaScript SPA 0.4.0 connects to the existing Spring Boot 0.3.0 API. No schema changes, new packages, providers or paid resources. The landing page links to registration, sign-in, local feedback download, privacy, terms and live status. Sign-in opens the dashboard.
+- frontend/src/main.jsx, layouts/Shell.jsx, context/Workspace.jsx, components/UI.jsx and Editor.jsx, utils/workspace.js, styles/workspace.css and public/summit.svg provide navigation, protected routes, theme, feedback, forms and responsive layouts. Updated account, security, status and profile behavior and the Axios client.
+- New Public, Dashboard, Applications, Trackers, Resumes and Inbox pages include settings, list and board stage changes, history, scheduled and upcoming interviews, monthly calendar, skill filters, goals and milestones, PDF versions, extracted text, authenticated downloads and notification preferences. The board uses a stage selector and horizontally scrolling lanes. Feedback saves locally. The chart loads separately with its route.
+- Extended coverage collection in vite.config.js. Added tests/workspace.test.jsx, tests/workspace.spec.js and tests/pdf.js. Updated account, API and status tests and maintained the project guides, delivery checklist, acceptance criteria and security notes.
+
+## Verification
+
+| Command or check | Observed |
+| --- | --- |
+| npm.cmd ci --offline --no-fund --no-audit | Installed the locked dependency tree from the local cache. |
+| npm.cmd run lint, npm.cmd test, npm.cmd run build | Passed. 38 tests in 4 files. 432/475 lines (90.94%), 380/464 branches (81.89%), 216/237 functions (91.13%). Production build emitted a separate dashboard chunk. |
+| mvn.cmd -B -ntp -f backend/pom.xml clean verify | Passed all 5 Java unit and security tests. Packaged the existing 0.3.0 backend. |
+| scripts/smoke.ps1 | Isolated local PostgreSQL. 6 CoreIT and 5 IdentityIT cases passed without skips. Flyway applied and validated V1–V4. SQL constraints, owner isolation, aggregate health, actuator denial and protected OpenAPI schemas passed. JaCoCo covered 850/874 backend lines (97.25%). |
+| npm.cmd run e2e through scripts/smoke.ps1 | All 8 Playwright tests passed on the final run in 34.5 seconds, including live API requests through Vite and a full synthetic registration-to-sign-out journey in Edge. Verified application search, board moves, résumé upload and download, interview scheduling, calendar, skill updates, goal persistence, reminder preferences, dashboard data and mobile deletion with cancel and accept. |
+| Rendered layouts | Reviewed landing at 375, 768 and 1440 px and the board and dashboard at 375 and 1360 px. Screenshots are generated under frontend/test-results. The final mobile marker aligned with its tick. The smoke script stopped its test servers. |
+| git diff --cached --check and staged review | No whitespace errors, generated artifacts, personal paths or credential matches in the staged changes. |
+
+## Findings and fixes
+
+The first browser run failed three checks. A late identity response could overwrite a profile photo edit. Initialized the form from the protected session and prevented redundant identity loads. Scoped the terms link to the footer and located the résumé selector by accessible role. The milestone checkbox changes after server confirmation. The test now checks it again after reload. A passing run still revealed duplicate React keys on the board and a transient chart marker offset on resize. Separated the keys, disabled chart animation and added regression assertions. Also removed the redundant tablet menu and widened the mobile search field.
+
+## Remaining scope
+
+Local development only. Browser checks used Microsoft Edge. Full cross-browser and assistive-technology review remains open. Use synthetic data, including files. No hosted storage, email provider, background reminder guarantee, external feedback delivery, AI, public hosting or remote Git operations. M5 covers AI infrastructure, consent, quotas and failure handling. External accounts, services and credentials still require approval.

@@ -34,6 +34,9 @@ test('protected profile, verification, session renewal, updates, recovery and de
     await fill('Email',email)
     await fill('Password',secret)
     await click('Sign in')
+    await at('dashboard')
+    await page.getByRole('button',{name:'Account menu'}).click()
+    await page.getByRole('link',{name:'My profile'}).click()
     await expect(page.getByRole('heading',{name:'My profile'})).toBeVisible()
   }
   await login(password)

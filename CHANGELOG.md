@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0 · 2026-12-18
+
+- Added a responsive landing page, local feedback export, privacy, terms and light and dark themes. Live service status moved to /status.
+- Sign-in now opens a protected dashboard. Added application list, board and history, interview calendar, learning and goal tracking, private résumé management, notifications and preferences.
+- Added browser and component coverage for workspace routes, session expiry, mutations and downloads. The backend remains on 0.3.0 with Flyway V1–V4.
+
 ## 0.3.0 · 2026-12-18
 
 - Added owner-scoped application, interview, skill and goal APIs with history, milestones and calendar filtering.

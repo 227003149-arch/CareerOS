@@ -2,9 +2,13 @@
 
 Acceptance tests and delivery boundaries are in docs/ACCEPTANCE.md. This specification covers both releases. See ROADMAP.md for current delivery status.
 
+### Local M4 scope
+
+Provide the public landing page, privacy and terms, local feedback download, protected navigation, dashboard, applications, interview calendar, skills, goals, résumé versions, notifications and settings. Use the M3 contracts and the local M2 identity flow. Include keyboard-operable controls, mobile and tablet layouts, dark mode, failure recovery and confirmations. AI recommendations, discovery, community and administration remain in later milestones.
+
 ### Local M3 scope
 
-Provide the API foundation for sections 7.4–7.10. Accept private local résumé storage in development, synthetic PDFs for verification, owner-only signed downloads and in-app reminders reconciled on read. The [API contracts](docs/CORE_API.md) and [acceptance matrix](docs/ACCEPTANCE.md) define the observable behavior. Visual boards, calendar rendering and deletion dialogs belong to M4. AI, job recommendations, external delivery and hosted private storage retain their later milestones and authorization requirements.
+Provide the API foundation for sections 7.4–7.10. Accept private local résumé storage in development, synthetic PDFs for verification, owner-only signed downloads and in-app reminders reconciled on read. The [API contracts](docs/CORE_API.md) and [acceptance matrix](docs/ACCEPTANCE.md) define the observable behavior. M4 supplies the visual board, calendar rendering and deletion confirmations. AI, job recommendations, external delivery and hosted private storage retain their later milestones and authorization requirements.
 
 ## 2. Product vision
 

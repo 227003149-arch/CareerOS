@@ -24,3 +24,9 @@ Use synthetic test PDFs locally. The server validates type, extension, signature
 Design references include [OWASP password storage](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html), [OWASP recovery](https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html) and [refresh token rotation](https://www.rfc-editor.org/rfc/rfc9700.html#section-4.14).
 
 Report issues privately to the owner with a synthetic reproduction. If credentials are exposed, revoke and rotate them, invalidate affected sessions and review access before release. No public reporting channel or production security certification exists.
+
+## Browser workspace
+
+The private layout reads /me before opening child routes. On an expired session the client clears its in-memory bearer value and returns to sign-in. The API applies ownership checks even for direct requests. The theme is the only workspace preference written to localStorage. Filters and record IDs appear in browser history, so avoid entering sensitive information into searches.
+
+Only use synthetic documents in development. The download client checks the expected same-origin path and version, then uses an authenticated request for the bytes. Signed links stay out of the browser address bar. Local PDF, JSON and feedback downloads remain on disk after logout and account deletion. Store or remove these files securely. Feedback has no network submission. Links entered for jobs, meetings and learning resources open only on user action and suppress referrers.

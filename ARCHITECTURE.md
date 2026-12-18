@@ -2,6 +2,15 @@
 
 One React SPA and one Java 21 modular monolith share a PostgreSQL database. This keeps local transactions simple and infrastructure small. A single process means modules scale together. Keep feature boundaries in Java packages and avoid sharing persistence entities across APIs.
 
+## Core web workspace
+
+The React JavaScript SPA routes public content and identity forms separately from the private layout. Shell reads /me before rendering its child routes. It holds profile updates, transient notices and a refresh counter in memory. useData ignores stale results after a route or filter change. useAction refreshes mounted queries on successful writes. The server enforces ownership on every operation.
+
+- The application list uses URL query parameters and server pagination. Seven independently paged stage queries populate the board. A native select supports stage changes using keyboard, pointer or touch. Details and edit screens have separate URLs.
+- Shared forms send editable fields only. A missing linked-record lookup blocks saving until it succeeds. The monthly calendar requests the browser-local half-open interval converted to UTC. Calendar events and linked record pickers follow API pagination in batches of 100. Very large collections may need searchable, incremental pickers.
+- Dashboard metrics come from /dashboard. Recharts loads with the dashboard route. A text equivalent exposes activity counts. Settings updates reminder preferences. The browser stores the selected theme separately from account data.
+- The existing authenticated Axios client obtains short-lived résumé links, validates the expected local version path, fetches a blob and revokes the browser URL after initiating a download. Feedback uses a local text blob.
+
 ## Running slice
 
 ```mermaid
@@ -17,7 +26,7 @@ sequenceDiagram
   API-->>View: Aggregate status only
 ```
 
-React Router selects the status page or fallback. Components render state, services use Axios, Tailwind provides styling and Lucide supplies icons. A timeout, malformed body or failed request yields a retry action. Vite proxies the exact health path and /api/v1/. Production will need same-origin routing. Actuator is operational infrastructure outside the business API.
+React Router maps / to the landing page, /status to live health and unknown locations to a public recovery page. Components render state, services use Axios, Tailwind provides styling and Lucide supplies icons. A timeout, malformed body or failed request yields a retry action. Vite proxies the exact health path and /api/v1/. Production will need same-origin routing. Actuator is operational infrastructure outside the business API.
 
 Spring Boot 3.5 and Springdoc 2.8 run together under Java 21 with JUnit 5. Local native PostgreSQL tests exercise the actual engine without depending on registry accounts. Testcontainers and pgvector follow when vector queries need them. Maven manages aligned versions and npm locks the frontend tree.
 

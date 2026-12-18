@@ -1,0 +1,331 @@
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { MemoryRouter, Routes, Route } from 'react-router-dom'
+import Shell from '../src/layouts/Shell'
+import Dashboard from '../src/pages/Dashboard'
+import { Applications, ApplicationPage } from '../src/pages/Applications'
+import Trackers from '../src/pages/Trackers'
+import Resumes from '../src/pages/Resumes'
+import { Inbox, Settings } from '../src/pages/Inbox'
+import Public from '../src/pages/Public'
+import { account, submit, downloadResume } from '../src/services/account'
+import { allPages, monthRange, localTime } from '../src/utils/workspace'
+
+vi.mock('../src/services/account',async original=>({
+  ...await original(), account:vi.fn(),submit:vi.fn(),downloadResume:vi.fn(),
+}))
+
+const job={id:'a',company:'Studio',jobTitle:'Engineer',status:'SAVED',resumeId:'r',deadline:'2030-09-08'}
+const doc={id:'r',name:'Design',version:2,seriesId:'s',sizeBytes:1024}
+const totals={total:4,completed:2,averageProgress:50}
+const list=(...items)=>({items,page:0,totalPages:1,totalElements:items.length})
+const change=(name,value)=>fireEvent.change(screen.getByLabelText(name),{target:{value}})
+const click=name=>fireEvent.click(screen.getByRole('button',{name}))
+const see=name=>screen.findByText(name)
+const sent=(...args)=>waitFor(()=>expect(account).toHaveBeenCalledWith(...args))
+let data
+function show(element,path='/',route=path.split('?')[0]) {
+  render(<MemoryRouter initialEntries={[path]}><Routes>
+    <Route element={<Shell/>}><Route path={route} element={element}/></Route>
+    <Route path="/login" element={<p>Sign in</p>}/>
+    <Route path="/applications/a" element={<p>Saved application</p>}/>
+  </Routes></MemoryRouter>)
+}
+beforeEach(()=>{
+  window.scrollTo=vi.fn()
+  HTMLDialogElement.prototype.showModal=function(){this.open=true}
+  HTMLDialogElement.prototype.close=function(){this.open=false}
+  data={
+    '/me':{profile:{fullName:'Avery Lee'}},
+    '/applications':{results:list(job)},
+    '/applications/a':job,'/applications/a/history':list({id:'h',status:'SAVED'}),
+    '/resumes':list(doc),'/resumes/r':doc,'/resumes/r/text':{text:'Synthetic PDF'},
+    '/resumes/usage':{usedBytes:1024,quotaBytes:1048576},
+  }
+  account.mockImplementation(async (path,body,method)=>{
+    if(method) return {id:'a'}
+    const key=path.split('?')[0]
+    if(!(key in data)) throw Error('Unexpected request '+key)
+    return data[key]
+  })
+})
+afterEach(()=>{
+  cleanup()
+  vi.resetAllMocks()
+  vi.restoreAllMocks()
+  localStorage.clear()
+  delete document.documentElement.dataset.theme
+})
+
+it('keeps private content hidden until identity loads, retries and signs out',async ()=>{
+  account.mockRejectedValueOnce(new Error())
+  show(<p>Private</p>)
+  expect(screen.queryByText('Private')).toBeNull()
+  await see('Try again')
+  click('Try again')
+  await see('Private')
+  click('Open menu')
+  click('Close menu')
+  click('Toggle dark mode')
+  expect(localStorage.getItem('careeros-theme')).toBe('dark')
+  fireEvent.click(screen.getByLabelText('Account menu'))
+  click('Sign out')
+  await see('Sign in')
+  expect(submit).toHaveBeenCalledWith('/auth/logout')
+})
+
+it('sends an expired session back to login',async ()=>{
+  account.mockRejectedValueOnce({response:{status:401}})
+  show(<p>Private</p>)
+  await see('Sign in')
+  expect(screen.queryByText('Private')).toBeNull()
+})
+
+it('uses dashboard totals and links to the source application',async ()=>{
+  data['/dashboard']={skills:totals,goals:totals,byStatus:{SAVED:4},totalApplications:4,
+    upcomingInterviews:[{id:'i',company:'Studio',round:'Phone'}],
+    applicationActivity:[],recentActivity:[{category:'APPLICATION',sourceId:'a',title:'New role'}],upcomingDeadlines:[]}
+  show(<Dashboard/>)
+  await see('Welcome, Avery')
+  expect(screen.getByText('New role').closest('a').pathname).toBe('/applications/a')
+  await see('Studio · Phone')
+  await see('Skills · 2 of 4 complete')
+  await see('No upcoming deadlines.')
+})
+
+it('encodes search, sorts and pages results and changes the stage',async ()=>{
+  data['/applications'].results.totalPages=2
+  show(<Applications/>)
+  await see('Engineer')
+  change('Search jobs or companies','C++')
+  click('Search')
+  await sent(expect.stringContaining('q=C%2B%2B'))
+  change('Filter by stage','SAVED')
+  change('Sort applications','company')
+  click('Descending')
+  await see('Engineer')
+  click('Next page')
+  await sent(expect.stringMatching(/page=1.*status=SAVED.*sort=company.*direction=ASC/))
+  await see('Engineer')
+  click('Previous page')
+  await see('Engineer')
+  change('Stage for Studio','APPLIED')
+  await sent('/applications/a/status',{status:'APPLIED'},'patch')
+  await see('Stage updated.')
+  click('Board')
+  await sent(expect.stringContaining('status=WITHDRAWN'))
+  await waitFor(()=>expect(screen.getAllByText('Engineer')).toHaveLength(7))
+})
+
+it('links application history and résumé versions, asks before cascade deletion',async ()=>{
+  show(<ApplicationPage mode="details"/>,'/applications/b','/applications/:id')
+  data['/applications/b']=job
+  data['/applications/b/history']=data['/applications/a/history']
+  expect((await see('Design · v2')).closest('a').search).toBe('?seriesId=s')
+  await see('Stage history')
+  vi.spyOn(window,'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true)
+  click(/Delete Studio/)
+  expect(account).not.toHaveBeenCalledWith('/applications/b',{},'delete')
+  click(/Delete Studio/)
+  await sent('/applications/b',{},'delete')
+})
+
+it('creates an application using the default document and navigates to its detail',async ()=>{
+  data['/resumes']=list({...doc,isDefault:true})
+  show(<ApplicationPage mode="new"/>)
+  await see('Design · v2')
+  change('Company','  Studio ')
+  change('Job title','Engineer')
+  click('Save application')
+  await sent('/applications',expect.objectContaining({company:'Studio',resumeId:'r',notes:null}),'post')
+  await see('Saved application')
+})
+
+it('normalizes skill lists, percentages and blanks, and preserves inputs after failed save',async ()=>{
+  data['/skills']=list({id:'k',name:'Java',category:'Code',progress:1,status:'IN_PROGRESS',proficiency:'BEGINNER',requiredFor:[],resources:[]})
+  show(<Trackers kind="skills"/>)
+  await see('Java')
+  change('Required role','Developer')
+  click('Filter')
+  await sent(expect.stringContaining('role=Developer'))
+  await see('Java')
+  click('Edit')
+  change('Roles (comma-separated)','Developer, , Analyst')
+  change('Resources (one HTTPS link per line)','https://example.invalid\n')
+  change('Progress (%)','70')
+  account.mockRejectedValueOnce({response:{status:404}})
+  click('Save skill')
+  await see('This item is no longer available.')
+  expect(screen.getByLabelText('Progress (%)').value).toBe('70')
+  click('Save skill')
+  await sent('/skills/k',expect.objectContaining({requiredFor:['Developer','Analyst'],resources:['https://example.invalid'],progress:70,targetDate:null}),'put')
+  await see('Changes saved.')
+})
+
+it('updates individual checkpoints and submits the edited milestone list',async ()=>{
+  data['/goals']=list({id:'g',title:'Course',priority:'HIGH',progress:0,milestones:[{id:'m',title:'Read',completed:false}]})
+  show(<Trackers kind="goals"/>)
+  await see('Course')
+  fireEvent.click(screen.getByLabelText('Read'))
+  await sent('/goals/g/milestones/m',{completed:true},'patch')
+  await see('Course')
+  click('Edit')
+  change('Category','Study')
+  click('Add milestone')
+  change('Milestone 2','Practice')
+  fireEvent.click(screen.getByLabelText('Complete milestone 2'))
+  click('Remove milestone 1')
+  click('Save goal')
+  await sent('/goals/g',expect.objectContaining({milestones:[{title:'Practice',completed:true}]}),'put')
+  await see('Changes saved.')
+  change('Goal status','false')
+  await sent(expect.stringContaining('completed=false'))
+})
+
+it('uses browser-local times and walks calendar months',async ()=>{
+  const start=localTime(new Date()).slice(0,7)+'-10T11:30'
+  data['/interviews']=list({id:'i',company:'Studio',round:'Design',type:'Phone',status:'SCHEDULED',startsAt:new Date(start).toISOString(),applicationId:'a'})
+  show(<Trackers kind="interviews"/>)
+  await see('Studio · Design')
+  click('Upcoming')
+  await sent(expect.stringContaining('upcoming=true'))
+  click('Calendar')
+  await see('11:30 Studio')
+  click('Next month')
+  click('Previous month')
+  await see('11:30 Studio')
+  click('11:30 Studio')
+  await see('Studio · Engineer')
+  click('Save interview')
+  await sent('/interviews/i',expect.objectContaining({startsAt:new Date(start).toISOString(),reminderMinutes:null,applicationId:'a'}),'put')
+  await see('Changes saved.')
+  expect(monthRange('2028-02').count).toBe(29)
+})
+
+it('renames, selects, reads and downloads a specific résumé version',async ()=>{
+  show(<Resumes/>)
+  await see('Design')
+  click('Rename')
+  change('Résumé name','Product')
+  click('Save résumé')
+  await sent('/resumes/r',{name:'Product'},'patch')
+  await see('Design')
+  click('Set default')
+  await sent('/resumes/r/default',{},'put')
+  await see('Design')
+  click('View text')
+  await see('Synthetic PDF')
+  click('Close')
+  click('Download')
+  expect(downloadResume).toHaveBeenCalledWith('r','Design')
+  click('New version')
+  fireEvent.submit(screen.getByLabelText('Résumé name').form)
+  await see('Choose a PDF up to 2 MiB.')
+})
+
+it('switches inbox filters and marks one or all messages read',async ()=>{
+  data['/notifications']={unread:1,results:list({id:'n',category:'ACCOUNT',message:'New event'})}
+  show(<Inbox/>)
+  await see('New event')
+  click('Unread')
+  await sent(expect.stringContaining('unreadOnly=true'))
+  await see('New event')
+  click('Mark read')
+  await sent('/notifications/n',{read:true},'patch')
+  await see('New event')
+  click(/Mark all/)
+  await sent('/notifications/read-all',{},'post')
+  await see('Inbox cleared.')
+})
+
+it('sends unchecked settings as explicit false values',async ()=>{
+  data['/notifications/preferences']={goals:true,timeZone:'UTC'}
+  show(<Settings/>)
+  await see('Goal deadlines')
+  fireEvent.click(screen.getByLabelText('Goal deadlines'))
+  click('Save preferences')
+  await sent('/notifications/preferences',{timeZone:'UTC',goals:false,learning:false,interviews:false,applications:false,accountEvents:false},'put')
+  await see('Preferences saved.')
+})
+
+it('loads every linked record page and stops if the screen unmounts',async ()=>{
+  account.mockResolvedValueOnce({results:{totalPages:2,items:[1]}}).mockResolvedValueOnce(list(2))
+  expect(await allPages('/applications',()=>true)).toEqual([1,2])
+  expect(await allPages('/applications',()=>false)).toEqual([])
+  expect(account).toHaveBeenCalledTimes(2)
+})
+
+it('offers local feedback from the public landing page',()=>{
+  render(<MemoryRouter><Public/></MemoryRouter>)
+  click('Feedback')
+  expect(screen.getByRole('dialog').open).toBe(true)
+  expect(screen.getByLabelText('Your feedback').required).toBe(true)
+})
+
+it('does not save an interview without an available application',async ()=>{
+  data['/applications']={results:list()}
+  data['/interviews']=list()
+  show(<Trackers kind="interviews"/>)
+  await see('No interviews here yet.')
+  click('Add interview')
+  await see('Add an application before scheduling an interview')
+  fireEvent.submit(screen.getByLabelText('Round').form)
+  await see('Wait for linked records to load or add a missing application.')
+  expect(account.mock.calls.every(([, ,method])=>!method)).toBe(true)
+  click('Cancel')
+  click('Calendar')
+  await see('No interviews this month.')
+})
+
+it('renders the default version and handles empty extracted text',async ()=>{
+  data['/resumes']=list({...doc,isDefault:true})
+  data['/resumes/r/text']={text:''}
+  show(<Resumes/>,'/resumes?seriesId=s')
+  await see('Default')
+  await see('All résumés')
+  click('View text')
+  await see('No selectable text found.')
+})
+
+it('lets a user mark a previously read message unread',async ()=>{
+  data['/notifications']={unread:0,results:list({id:'n',category:'ACCOUNT',message:'Seen',readAt:'2026-01-02T10:00Z'})}
+  show(<Inbox/>)
+  await see('Seen')
+  expect(screen.getByRole('button',{name:/Mark all/}).disabled).toBe(true)
+  click('Mark unread')
+  await sent('/notifications/n',{read:false},'patch')
+  await see('Notification updated.')
+})
+
+it('leaves a private form when its session expires during a write',async ()=>{
+  data['/goals']=list()
+  show(<Trackers kind="goals"/>)
+  await see('No goals here yet.')
+  click('Add goal')
+  change('Goal title','Study')
+  change('Category','Code')
+  account.mockRejectedValueOnce({response:{status:401}})
+  click('Save goal')
+  await see('Sign in')
+  expect(screen.queryByLabelText('Goal title')).toBeNull()
+})
+
+it('displays empty activity and deadlines with a new dashboard',async ()=>{
+  data['/dashboard']={skills:totals,goals:totals,byStatus:{},totalApplications:0,
+    upcomingInterviews:[],applicationActivity:[],recentActivity:[],upcomingDeadlines:[]}
+  show(<Dashboard/>)
+  await see('No interviews scheduled.')
+  await see('Your updates will appear here.')
+})
+
+it.each(['privacy','terms','missing','unauthorized'])('provides navigation on %s',page=>{
+  render(<MemoryRouter><Public page={page}/></MemoryRouter>)
+  const path=page==='unauthorized'?'/dashboard':'/'
+  expect(screen.getByRole('link',{name:path==='/'?'Back home':'Dashboard'}).pathname).toBe(path)
+})
+
+it('rejects an encoded path segment before requesting a private record',async ()=>{
+  show(<ApplicationPage mode="details"/>,'/applications/invalid%2Fpath','/applications/:id')
+  await see('Invalid application address.')
+  expect(account.mock.calls).toEqual([['/me']])
+})

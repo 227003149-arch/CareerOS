@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { UserRound, LogOut } from 'lucide-react'
 import { account, submit, describe, forget } from '../services/account'
+import { useWorkspace } from '../context/Workspace'
 import Security from '../components/Security'
 
 const fields = {
@@ -24,12 +25,14 @@ async function resize(file) {
 
 export default function Profile() {
   const navigate = useNavigate()
-  const [user, setUser] = useState()
-  const [picture, setPicture] = useState(null)
+  const {user:session,updateProfile}=useWorkspace()
+  const [user, setUser] = useState(session)
+  const [picture, setPicture] = useState(session?.profile.picture ?? null)
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
   useEffect(() => {
+    if (session) return
     let live = true
     account().then(data => {
       if (live) { setUser(data); setPicture(data.profile.picture) }
@@ -39,7 +42,7 @@ export default function Profile() {
       else setError(describe(e))
     })
     return () => { live = false }
-  }, [navigate])
+  }, [navigate,session])
 
   function exit(path = '/login') {
     forget()
@@ -62,7 +65,9 @@ export default function Profile() {
     const data = Object.fromEntries(new FormData(event.currentTarget))
     data.graduationYear = data.graduationYear ? Number(data.graduationYear) : null
     run(async () => {
-      setUser(await account('/me', { ...data, picture }, 'put'))
+      const saved=await account('/me', { ...data, picture }, 'put')
+      setUser(saved)
+      updateProfile?.(saved.profile)
       setMessage('Profile saved.')
     })
   }

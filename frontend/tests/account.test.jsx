@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { MemoryRouter, Routes, Route } from 'react-router-dom'
 import Auth from '../src/pages/Auth'
 import Profile from '../src/pages/Profile'
-import { submit, account, forget, describe } from '../src/services/account'
+import { submit, account, forget, describe, downloadResume } from '../src/services/account'
 
 const http = vi.hoisted(() => ({ get:vi.fn(), request:vi.fn() }))
 vi.mock('axios', () => ({ default:{ create:() => http } }))
@@ -91,4 +91,35 @@ it('rejects an unsupported photo without submitting a profile change', async () 
   fireEvent.change(input,{target:{files:[new File(['fixture'],'test.txt',{type:'text/plain'})]}})
   await screen.findByText('Choose a PNG or JPEG up to 2 MB.')
   expect(http.request).toHaveBeenCalledOnce()
+})
+
+it('refuses off-origin and wrong-version signed PDF links before fetching bytes', async () => {
+  http.get.mockResolvedValue({data:{token:'csrf'}})
+  http.request.mockResolvedValueOnce({data:{accessToken:'temporary'}})
+  for (const url of ['https://example.invalid/foreign','/api/v1/resumes/b/download?key=example']) {
+    http.request.mockResolvedValueOnce({data:{url}})
+    await expect(downloadResume('a','Portfolio')).rejects.toThrow('Invalid download link.')
+  }
+  expect(http.get.mock.calls.every(([path])=>path==='/auth/csrf')).toBe(true)
+})
+
+it('only downloads signed bytes through the authenticated client',async ()=>{
+  const path='/resumes/a/download?key=fixture'
+  http.get.mockResolvedValue({data:{token:'csrf'}})
+  http.request.mockResolvedValueOnce({data:{accessToken:'temporary'}})
+    .mockResolvedValueOnce({data:{url:'/api/v1'+path}})
+  const link=vi.spyOn(HTMLAnchorElement.prototype,'click').mockImplementation(()=>{})
+  vi.useFakeTimers()
+  vi.stubGlobal('URL',{createObjectURL:vi.fn(()=>'blob:local'),revokeObjectURL:vi.fn()})
+  try {
+    await downloadResume('a','Portfolio')
+    expect(http.get).toHaveBeenLastCalledWith(path,{headers:{Authorization:'Bearer temporary'},responseType:'blob'})
+    expect(link.mock.instances[0].download).toBe('Portfolio.pdf')
+    vi.runOnlyPendingTimers()
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:local')
+  } finally {
+    link.mockRestore()
+    vi.unstubAllGlobals()
+    vi.useRealTimers()
+  }
 })

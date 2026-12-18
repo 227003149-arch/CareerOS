@@ -5,7 +5,7 @@ export default function Security({ run, exit }) {
     event.preventDefault()
     const action = event.currentTarget.id
     const data = Object.fromEntries(new FormData(event.currentTarget))
-    if (action === 'delete' && !window.confirm('Permanently delete your account and profile?')) return
+    if (action === 'delete' && !window.confirm('Permanently delete your account, profile, applications, interviews, résumés, skills, goals and notifications?')) return
     run(async () => {
       if (action === 'email') {
         await account('/me/email', { email:data.email, password:data.current }, 'post')
