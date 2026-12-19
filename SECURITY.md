@@ -60,3 +60,5 @@ The server enforces the ADMIN role. Admin data includes account email, ID, statu
 ## Local regression and release checks
 
 Run the [M9 checks](docs/REGRESSION.md) before release. The project uses local [Gitleaks](https://github.com/gitleaks/gitleaks) and [OSV-Scanner offline mode](https://google.github.io/osv-scanner/usage/offline-mode/) with public advisory snapshots. The scanner inventory contains package coordinates and versions. Test reports can include synthetic fixtures and local paths. Keep them out of Git and do not upload them. Recheck advisories regularly. A clean report only covers known matches in the scanned inventory at that time. See [verification history](REPORT.md) for outstanding findings.
+
+The approved Spring Boot 4 upgrade removed the three [Spring 6.2 advisory matches](docs/REGRESSION.md#spring-release-blocker) from the tested dependency inventory. Keep validation of unknown properties and numeric enum ordinals enabled. Use the complete check on dependency changes, including the session, CSRF, private export and AI isolation tests. Update the public OSV snapshots before making release decisions.

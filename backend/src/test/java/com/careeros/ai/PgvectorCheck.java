@@ -2,10 +2,10 @@ package com.careeros.ai;
 
 import java.util.*;
 import java.util.concurrent.*;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.test.web.servlet.request.AbstractMockHttpServletRequestBuilder;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -16,7 +16,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
-import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.utility.DockerImageName;
 
 import static org.assertj.core.api.Assertions.*;
@@ -25,7 +25,7 @@ import static org.assertj.core.api.Assertions.*;
 @SpringBootTest(webEnvironment=SpringBootTest.WebEnvironment.RANDOM_PORT,properties={"spring.profiles.active=local,vector","careeros.ai.per-minute=12",
     "careeros.resume-directory=target/vector-test-files","careeros.outbox=target/vector-test-outbox"})
 class PgvectorCheck {
-    static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>(
+    static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer(
         DockerImageName.parse("pgvector/pgvector:0.8.2-pg18").asCompatibleSubstituteFor("postgres"))
         .withPassword(UUID.randomUUID().toString());
 
@@ -94,7 +94,7 @@ class PgvectorCheck {
 
     @Autowired AiPolicy policy;
     @Autowired MockMvc mvc;
-    @Autowired com.fasterxml.jackson.databind.ObjectMapper json;
+    @Autowired tools.jackson.databind.ObjectMapper json;
 
     UUID user() {
         return db.queryForObject("insert into users(email,password_hash,status) values (?,'fixture','ACTIVE') returning id",
@@ -105,11 +105,11 @@ class PgvectorCheck {
         return db.queryForObject("select count(*) from "+table+" where user_id=?",Integer.class,user);
     }
 
-    String call(UUID user, MockHttpServletRequestBuilder request, int code) throws Exception {
+    String call(UUID user, AbstractMockHttpServletRequestBuilder<?> request, int code) throws Exception {
         // Exercise the real cookie repository. The mock CSRF helper changes shared filter state.
         var csrfResponse=mvc.perform(get("/api/v1/auth/csrf")).andExpect(status().isOk())
             .andReturn().getResponse();
-        var token=json.readTree(csrfResponse.getContentAsString()).get("token").asText();
+        var token=json.readTree(csrfResponse.getContentAsString()).get("token").asString();
         return mvc.perform(request.cookie(csrfResponse.getCookie("XSRF-TOKEN")).header("X-XSRF-TOKEN",token)
             .with(jwt().jwt(j->j.subject(user.toString())).authorities(new SimpleGrantedAuthority("ROLE_USER"))))
             .andExpect(status().is(code)).andReturn().getResponse().getContentAsString();
@@ -136,7 +136,7 @@ class PgvectorCheck {
         }
         var result=call(user,multipart("/api/v1/resumes").file(new org.springframework.mock.web.MockMultipartFile(
             "file","sample.pdf","application/pdf",bytes.toByteArray())).param("name","Sample"),201);
-        return json.readTree(result).get("id").asText();
+        return json.readTree(result).get("id").asString();
     }
 
     @Test void privateIndexRoundTripAndRevocation() throws Exception {
@@ -157,7 +157,7 @@ class PgvectorCheck {
         assertThat(hits.size()).isOne();
         assertThat(hits.at("/0/ordinal").asInt()).isEqualTo(1);
         assertThat(hits.at("/0/similarity").asDouble()).isPositive();
-        assertThat(hits.at("/0/excerpt").asText()).contains("Java PostgreSQL").doesNotContain("@","First passage only");
+        assertThat(hits.at("/0/excerpt").asString()).contains("Java PostgreSQL").doesNotContain("@","First passage only");
         assertThat(call(alice,post(base+"/search").contentType("application/json").content("{\"query\":\"dentistry\"}"),200))
             .isEqualTo("[]");
         call(bob,post(base+"/search").contentType("application/json").content("{\"query\":\"Java\"}"),404);
@@ -212,7 +212,7 @@ class PgvectorCheck {
         db.update("insert into skills(user_id,name,category,proficiency,progress) values (?, 'Kotlin','Lang','BEGINNER',10)",a);
         db.update("insert into skills(user_id,name,category,proficiency,progress) values (?, 'PrivateFramework','Lang','BEGINNER',20)",b);
         var first=coach.chat(a,new CoachController.Message("What are my skills?",null,null,0));
-        assertThat(first.body().at("/turns/0/citations/0/excerpt").asText()).contains("Kotlin");
+        assertThat(first.body().at("/turns/0/citations/0/excerpt").asString()).contains("Kotlin");
         assertThat(first.body().toString()).doesNotContain("PrivateFramework");
         assertThatThrownBy(()->coach.chat(b,new CoachController.Message("What are my skills?",null,first.id(),0)))
             .isInstanceOf(ResponseStatusException.class).hasMessageContaining("404");
@@ -222,7 +222,7 @@ class PgvectorCheck {
         db.update("delete from skills where user_id=?",a);
         var end=coach.chat(a,new CoachController.Message("What are my skills?",null,first.id(),1));
         assertThat(end.body().at("/turns/2/citations").size()).isZero();
-        assertThat(end.body().at("/turns/2/answer").asText()).contains("no matching evidence");
+        assertThat(end.body().at("/turns/2/answer").asString()).contains("no matching evidence");
         policy.consent(a,false);
         assertThat(count("coaching_records",a)).isZero();
         var oldThread=new CoachController.Message("What are my skills?",null,first.id(),2);

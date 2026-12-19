@@ -1,7 +1,7 @@
 package com.careeros.ai;
 
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.*;
+import tools.jackson.core.StreamReadFeature;
+import tools.jackson.databind.*;
 import jakarta.annotation.PreDestroy;
 import java.util.*;
 import java.util.concurrent.*;
@@ -16,7 +16,7 @@ public class AiGateway {
     record Summary(String summary) {}
     private static final ObjectReader READER=new ObjectMapper().readerFor(JsonNode.class)
         .with(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
-        .with(JsonParser.Feature.STRICT_DUPLICATE_DETECTION);
+        .with(StreamReadFeature.STRICT_DUPLICATE_DETECTION);
     private final ThreadPoolExecutor pool=new ThreadPoolExecutor(0,4,30,TimeUnit.SECONDS,
         new SynchronousQueue<>(),Thread.ofPlatform().daemon().name("local-ai-",0).factory());
     private final ModelProvider provider;
@@ -89,9 +89,9 @@ public class AiGateway {
             if (response==null || response.length()>4096) throw new ModelProvider.Invalid();
             JsonNode json=READER.readValue(response);
             var value=json.path("summary");
-            if (json.size()!=1 || !value.isTextual() || value.textValue().length()>1200 ||
-                value.textValue().matches("(?s).*[<>].*")) throw new ModelProvider.Invalid();
-            return new Summary(SafeText.clean(value.textValue(),2048));
+            if (json.size()!=1 || !value.isString() || value.stringValue().length()>1200 ||
+                value.stringValue().matches("(?s).*[<>].*")) throw new ModelProvider.Invalid();
+            return new Summary(SafeText.clean(value.stringValue(),2048));
         } catch (Exception ignored) {
             throw new ModelProvider.Invalid();
         }

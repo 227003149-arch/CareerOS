@@ -1,6 +1,6 @@
 package com.careeros.job;
 
-import com.fasterxml.jackson.databind.*;
+import tools.jackson.databind.*;
 import java.io.*;
 import java.net.*;
 import java.net.http.*;
@@ -51,18 +51,20 @@ class Jobicy {
 
     static List<Vacancy> parse(byte[] bytes) throws IOException {
         if (bytes.length>4_000_000) throw new IOException();
-        JsonNode jobs=new ObjectMapper().readTree(bytes).path("jobs");
+        JsonNode jobs;
+        try { jobs=new ObjectMapper().readTree(bytes).path("jobs"); }
+        catch (tools.jackson.core.JacksonException e) { throw new IOException("Invalid job feed."); }
         if (!jobs.isArray() || jobs.size()>50) throw new IOException();
         var rows=new ArrayList<Vacancy>();
         for (var j:jobs) {
-            String url=j.path("url").asText("");
-            long id=j.path("id").asLong();
+            String url=j.path("url").asString("");
+            long id=j.path("id").asLong(0);
             if (id<1 || !url.startsWith("https://jobicy.com/jobs/") || url.length()>2048) continue;
             try {
                 URI.create(url);
                 String company=text(j,"companyName",160),title=text(j,"jobTitle",180);
                 if (company.isEmpty() || title.isEmpty()) continue;
-                var expiry=j.hasNonNull("expiryDate")?Instant.parse(j.get("expiryDate").asText()):null;
+                var expiry=j.hasNonNull("expiryDate")?Instant.parse(j.get("expiryDate").asString("")):null;
                 if (expiry!=null && !expiry.isAfter(Instant.now())) continue;
                 rows.add(new Vacancy(id,company,title,text(j,"jobGeo",160),text(j,"jobLevel",80),url,
                     text(j,"jobDescription",12000),expiry));
@@ -73,7 +75,7 @@ class Jobicy {
     }
 
     private static String text(JsonNode node,String name,int max) {
-        String value=HtmlUtils.htmlUnescape(node.path(name).asText("").replaceAll("<[^>]{0,512}>"," "))
+        String value=HtmlUtils.htmlUnescape(node.path(name).asString("").replaceAll("<[^>]{0,512}>"," "))
             .replaceAll("[\\p{Cc}\\s]+"," ").strip();
         return value.length()>max ? value.substring(0,Character.isLowSurrogate(value.charAt(max))?max-1:max) : value;
     }

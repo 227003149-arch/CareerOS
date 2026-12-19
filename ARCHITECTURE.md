@@ -28,7 +28,7 @@ sequenceDiagram
 
 React Router maps / to the landing page, /status to live health and unknown locations to a public recovery page. Components render state, services use Axios, Tailwind provides styling and Lucide supplies icons. A timeout, malformed body or failed request yields a retry action. Vite proxies the exact health path and /api/v1/. Production will need same-origin routing. Actuator is operational infrastructure outside the business API.
 
-Spring Boot 3.5 and Springdoc 2.8 run together under Java 21 with JUnit 5. Local native PostgreSQL tests exercise the actual engine without depending on registry accounts. A separate Testcontainers suite starts PostgreSQL 18 with pgvector for the vector profile. Maven manages aligned versions and npm locks the frontend tree.
+Java 21 runs Spring Boot 4.2 with Spring Framework 7.1, Spring Security 7.2, Spring AI 2.1 and Springdoc 3.3. Tests use JUnit Jupiter 6.1. The Boot dependency management BOM aligns the libraries, including Jackson 3, Flyway and Testcontainers. Local native PostgreSQL tests exercise the actual engine without depending on registry accounts. A separate Testcontainers suite starts PostgreSQL 18 with pgvector for the vector profile. Maven manages aligned versions and npm locks the frontend tree.
 
 ## Identity implementation
 
@@ -88,5 +88,7 @@ Spring Security authorizes routes and checks the administrator role again at the
 The SPA rejects nonlocal API paths and keeps a generation counter for in-flight work. Session changes invalidate old responses. Supporting tabs exchange a single change signal over BroadcastChannel. The browser checks session continuity for retries while the API validates each signed request and current session. See [the review](docs/ISOLATION.md) for the test matrix and deployment limits.
 
 ## M9 · Local verification
+
+The Boot 4 web MVC, Flyway and security starters explicitly enable each module. Jackson 3 rejects unknown request fields and numeric enum ordinals. A missing goal milestone flag defaults to false. A new roadmap or chat starts at revision zero. The request records supply those defaults locally. Existing revision checks, consent checks and private response projections remain in place.
 
 The [regression runner](docs/REGRESSION.md) separates tooling from the application. Neither the SPA nor the Java process contacts a vulnerability service. A clean unit build starts JaCoCo collection. Isolated PostgreSQL suites add execution data in separate processes. The final check consumes the combined report plus Vitest and Playwright results. The dependency inventory uses resolved JARs and the npm lockfile. Gitleaks examines local Git state without a remote. All generated evidence remains ignored.

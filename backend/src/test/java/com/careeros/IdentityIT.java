@@ -1,12 +1,12 @@
 package com.careeros;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.Cookie;
 import java.nio.file.*;
 import java.util.*;
 import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpServletResponse;
@@ -36,7 +36,7 @@ class IdentityIT {
     }
 
     String token(MockHttpServletResponse r) throws Exception {
-        return json.readTree(r.getContentAsString()).get("accessToken").asText();
+        return json.readTree(r.getContentAsString()).get("accessToken").asString();
     }
 
     String code(String purpose,String address) throws Exception {

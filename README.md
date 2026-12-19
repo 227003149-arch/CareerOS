@@ -25,7 +25,7 @@ Read the [AI workflow, limits and API guide](docs/AI.md). **Settings → AI & lo
 
 ## Quick verification on Windows
 
-Use Java 21, Maven 3.9, Node 24 LTS, npm 11, PowerShell 7.4+, PostgreSQL 18 binaries and Edge. From the repository root run these commands in PowerShell.
+Use Java 21, Maven 3.9, Node 24 LTS, npm 11, PowerShell 7.4+, PostgreSQL 18 binaries and Edge. The Maven build supplies Spring Boot 4, Spring Framework 7 and JUnit 6. After upgrading from an earlier checkout, run the Maven build once with access to public Maven Central to populate the local cache before offline regression. From the repository root run these commands in PowerShell.
 
 ```powershell
 mvn -f backend/pom.xml clean verify

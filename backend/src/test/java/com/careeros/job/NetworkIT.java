@@ -1,11 +1,11 @@
 package com.careeros.job;
 
-import com.fasterxml.jackson.databind.*;
+import tools.jackson.databind.*;
 import java.time.*;
 import java.util.*;
 import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -64,7 +64,7 @@ class NetworkIT {
             "location","Pune","experience","Junior","remote",true,"url","javascript:bad"));
         call(a,post(JOBS),payload,400);
         payload.put("url","https://example.invalid/jobs/testing");
-        String path=JOBS+"/"+call(a,post(JOBS),payload,201).path("id").asText();
+        String path=JOBS+"/"+call(a,post(JOBS),payload,201).path("id").asString();
         call(a,post(JOBS),payload,409);
         call(b,put(path+"/saved"),null,404);
         call(b,delete(path),null,404);
@@ -79,8 +79,8 @@ class NetworkIT {
         call(a,put(API+"/ai/settings"),Map.of("localConsent",true),200);
         call(a,post(path+"/explain"),null,503);
         var notice=read(a,ALERTS).at("/results/items/0");
-        assertThat(notice.path("category").asText()).isEqualTo("RECOMMENDATION");
-        call(a,patch(ALERTS+"/"+notice.path("id").asText()),Map.of("read",true),204);
+        assertThat(notice.path("category").asString()).isEqualTo("RECOMMENDATION");
+        call(a,patch(ALERTS+"/"+notice.path("id").asString()),Map.of("read",true),204);
         assertThat(read(a,ALERTS).path("unread").asInt()).isZero();
         call(a,post(path+"/track"),null,400);
         call(a,put(path+"/saved"),null,204);
@@ -88,7 +88,7 @@ class NetworkIT {
         call(a,put(path+"/saved"),null,204);
         var app=call(a,post(path+"/track"),null,200);
         assertThat(call(a,post(path+"/track"),null,200)).isEqualTo(app);
-        assertThat(read(a,API+"/applications/"+app.path("id").asText()).path("status").asText()).isEqualTo("SAVED");
+        assertThat(read(a,API+"/applications/"+app.path("id").asString()).path("status").asString()).isEqualTo("SAVED");
         assertThat(read(a,ALERTS).at("/results/items").size()).isZero();
         call(a,delete(path+"/saved"),null,400);
         assertThat(read(a,API+"/me/export").at("/workspace/saved_jobs").size()).isOne();
@@ -101,7 +101,7 @@ class NetworkIT {
         call(a,post(JOBS+"/feed"),null,200);
         call(b,post(JOBS+"/feed"),null,429);
         verify(provider,times(1)).fetch();
-        String path=JOBS+"/"+read(b,JOBS).at("/results/items/0/job/id").asText();
+        String path=JOBS+"/"+read(b,JOBS).at("/results/items/0/job/id").asString();
         call(b,put(path+"/saved"),null,204);
         call(a,delete(path),null,404);
         db.update("update job_feed set next_request=now()");
@@ -118,21 +118,21 @@ class NetworkIT {
         var profile=new HashMap<String,Object>(Map.of("alias","Sample member","body","Learning SQL","publish",false));
         call(a,post(C+"/profile"),profile,400);
         profile.put("publish",true);
-        var card=call(a,post(C+"/profile"),profile,201).path("id").asText();
+        var card=call(a,post(C+"/profile"),profile,201).path("id").asString();
         String pub=API+"/public/profiles/"+card;
         assertThat(read(null,pub).toString()).contains("Sample member").doesNotContain("Private","email","example.invalid","userId");
         assertThat(read(b,C+"/people?q=SQL").toString()).contains(card);
-        assertThat(read(a,C+"/profile").at("/profile/id").asText()).isEqualTo(card);
-        String postId=call(a,post(POSTS),Map.of("body","Practice pointers"),201).path("id").asText();
+        assertThat(read(a,C+"/profile").at("/profile/id").asString()).isEqualTo(card);
+        String postId=call(a,post(POSTS),Map.of("body","Practice pointers"),201).path("id").asString();
         call(a,post(POSTS),Map.of("body","practice  pointers"),409);
         String path=POSTS+"/"+postId;
         call(b,put(path+"/like"),null,204);
         call(b,put(path+"/like"),null,204);
-        String reply=call(b,post(path+"/comments"),Map.of("body","Example reply"),201).path("id").asText();
+        String reply=call(b,post(path+"/comments"),Map.of("body","Example reply"),201).path("id").asString();
         call(a,delete(C+"/"+reply),null,404);
         call(b,delete(C+"/"+postId),null,404);
         assertThat(read(b,POSTS+"?q=pointers").at("/items/0/likes").asInt()).isOne();
-        assertThat(read(a,path+"/comments").at("/items/0/body").asText()).isEqualTo("Example reply");
+        assertThat(read(a,path+"/comments").at("/items/0/body").asString()).isEqualTo("Example reply");
         assertThat(read(a,ALERTS).path("unread").asInt()).isEqualTo(2);
         var prefs=new HashMap<String,Object>(Map.of("timeZone","UTC","interviews",true,"applications",true,"goals",true,
             "learning",true,"accountEvents",true,"recommendations",false,"community",false));
@@ -147,8 +147,8 @@ class NetworkIT {
     }
 
     @Test void moderationAndRateLimits() throws Exception {
-        var id=call(a,post(POSTS),Map.of("body","Synthetic report target"),201).path("id").asText();
-        var child=call(b,post(POSTS+"/"+id+"/comments"),Map.of("body","Test child"),201).path("id").asText();
+        var id=call(a,post(POSTS),Map.of("body","Synthetic report target"),201).path("id").asString();
+        var child=call(b,post(POSTS+"/"+id+"/comments"),Map.of("body","Test child"),201).path("id").asString();
         call(b,post(C+"/"+child+"/reports"),Map.of("reason","OTHER"),201);
         call(b,post(C+"/"+id+"/reports"),Map.of("reason","SPAM"),201);
         call(b,post(C+"/"+id+"/reports"),Map.of("reason","SPAM"),409);
@@ -156,8 +156,8 @@ class NetworkIT {
         var reports=read(admin,ADMIN+"/reports").path("items");
         assertThat(reports.toString()).contains("Synthetic report target").doesNotContain("email","fixture","Private name");
         for(var report:reports) {
-            String path=ADMIN+"/reports/"+report.path("id").asText();
-            var data=Map.of("decision",report.path("kind").asText().equals("POST")?"HIDE":"DISMISS");
+            String path=ADMIN+"/reports/"+report.path("id").asString();
+            var data=Map.of("decision",report.path("kind").asString().equals("POST")?"HIDE":"DISMISS");
             call(a,patch(path),data,403);
             call(admin,patch(path),data,204);
             call(admin,patch(path),data,404);

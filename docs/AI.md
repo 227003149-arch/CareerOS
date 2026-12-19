@@ -51,7 +51,7 @@ Generation is off by default. M7 reuses the opt-in runtime for user-requested ex
 
 Use synthetic data only. Filtering common contacts, credential patterns and instructions is incomplete. Private text can remain in the local index. PDF extraction and database processing are outside the model deadline. See [security notes](../SECURITY.md).
 
-Technical references include [Spring AI](https://docs.spring.io/spring-ai/reference/get-started/quickstart.html), [pgvector](https://github.com/pgvector/pgvector) and [Testcontainers Java](https://github.com/testcontainers/testcontainers-java/releases/tag/1.21.4).
+Technical references include [Spring AI](https://docs.spring.io/spring-ai/reference/get-started/quickstart.html), [pgvector](https://github.com/pgvector/pgvector) and [Testcontainers Java](https://github.com/testcontainers/testcontainers-java/releases/tag/2.0.5).
 
 ## External provider review
 

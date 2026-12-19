@@ -241,7 +241,7 @@ This review used synthetic records, temporary databases, a simulated job feed an
 
 # Milestone 9 · Regression, coverage and security checks
 
-19 December 2026 · 0.9.0 development checkpoint · **release blocked by three Spring advisories**
+19 December 2026 · 0.9.0 initial checkpoint · **Three Spring advisories blocked this run. [Resolved in the final verification](#milestone-9--framework-upgrade-and-final-verification).**
 
 [Run the checks](docs/REGRESSION.md) · [Review the remaining Spring findings](docs/REGRESSION.md#spring-release-blocker)
 
@@ -266,6 +266,42 @@ Added a repeatable PowerShell runner, JaCoCo and Vitest thresholds, report compl
 
 Pinned Commons Compress 1.28.0, Commons Lang 3.18.0, Jackson BOM 2.21.10, Log4j 2.25.6, PostgreSQL JDBC 42.7.15 and embedded Tomcat 10.1.63. This cleared 23 advisory matches. The unresolved Spring Web and Web MVC findings are GHSA-549f-4rpc-3rw9, GHSA-j9f9-w8pj-32f8 and GHSA-pc63-qcmh-9cmg. OSV labels two critical. The reviewed API does not use the affected view features. No findings were hidden or waived.
 
-Spring's 6.2 fixes require enterprise support. The free migration to Spring Framework 7 with Spring Boot 4 requires JUnit 6 for Spring tests, conflicting with the specified JUnit 5 stack. Approval for that change is pending. Rerun the full suite and advisory check after migration before marking M9 complete. No milestone tag or release was created.
+Spring's 6.2 fixes require enterprise support. The free migration to Spring Framework 7 with Spring Boot 4 requires JUnit 6 for Spring tests, conflicting with the specified JUnit 5 stack. Approval was pending at this checkpoint. The subsequent approved migration and final regression are recorded below. No milestone tag or release was created at this point.
 
 All work used synthetic fixtures, anonymous public downloads and local services. The job provider was mocked. Confirmed zero remaining test containers, test listeners and model processes. No external account access, cloud provisioning, deployment, system installation, remote Git operations or paid services. Cost ₹0.
+
+# Milestone 9 · Framework upgrade and final verification
+
+19 December 2026 · CareerOS 0.9.0 · local tag milestone-9
+
+This entry supersedes the blocked development checkpoint above. The owner approved the free upgrade to Spring Boot 4, Spring Framework 7 and JUnit 6. Java 21 and the React JavaScript SPA remain in place. The three outstanding Spring 6.2 findings were resolved through the upgrade. No scanner rules or thresholds were lowered.
+
+## Upgrade and fixes
+
+- Spring Boot 4.2.1 manages Spring Framework 7.1.1, Spring Security 7.2.1, JUnit Jupiter 6.1.3, Jackson 3.1.9, Flyway 12.11.0, embedded Tomcat 11.0.30 and Testcontainers 2.0.5. Spring AI 2.1.1 and Springdoc 3.3.0 complete the backend update. Removed superseded version overrides. Maven resolves the approved project dependencies from public Maven Central.
+- The first test compile exposed changed multipart request builder types. The test helpers now use the common Spring 7 base class. Updated MVC test annotations and the PostgreSQL Testcontainers package.
+- The first database run exposed new Jackson handling of missing primitive values. Two tests returned 400 on legitimate requests. Added explicit defaults for omitted milestone completion and initial coaching revision fields. Kept strict unknown-field and numeric enum validation. Expanded tests for numeric status and malformed feed input.
+- A subsequent smoke run rejected extra public health metadata. Disabled the new default probe groups and explicitly hid component details. The original status-only assertion remains in force.
+- The packaged JAR inspection identified the Spring Boot loader and tools introduced during repackaging. The offline inventory now includes both and checks every packaged library against the resolved classpath or the expected Boot tools.
+- A separate Java 21 check used the cached Spring Security 6.5.11 and 7.2.1 encoders in isolated class loaders. The new encoder accepted the correct synthetic password for an old-format hash and rejected another input. No stored user credentials were used.
+
+## Final checks
+
+| Command or evidence | Result |
+| --- | --- |
+| `mvn.cmd -B -ntp -f backend/pom.xml clean verify` and `scripts/smoke.ps1 -IntegrationOnly` during migration | Iterated on the failures above before the final clean regression. |
+| `scripts/prepare-checks.ps1` | Refreshed anonymous public snapshots. Maven dated 18 December 23:48 UTC and npm dated 19 December 10:34 UTC. |
+| `pwsh -NoProfile -File scripts/regression.ps1` | Exit 0. All local gates passed. Counted 134 checks, including 60 Java tests, 64 frontend tests and 10 native browser journeys. The one additional vector journey is already inside the Java total. No skipped or flaky tests. |
+| Java 21, native PostgreSQL 18 and Edge | Packaged backend, 27 unit and security tests, 25 native integration tests, native Flyway history through V9, transactional SQL checks, status-only health, OpenAPI, access control and 10 browser journeys passed. |
+| `npm.cmd ci --offline --no-audit --no-fund`, dependency tree, lint, Vitest and build | 64 tests passed. Frontend coverage reached 90.93% lines, 83.02% branches, 89.21% statements and 90.02% functions in Vitest. |
+| `scripts/local-model.ps1 -Verify` | All 8 PgvectorCheck tests passed with PostgreSQL 18, pgvector 0.8.2 and the approved CPU model, including a populated V8 → V9 → optional V6 migration and the full vector Edge journey. |
+| `scripts/check-coverage.ps1` | JaCoCo reported 97.03% lines (1,762/1,816) and 82.16% branches (677/824). All 15 feature packages reached at least 90.48% lines. The 80% thresholds remain unchanged. |
+| `scripts/check-dependencies.ps1` | Verified 120 packaged libraries and the launcher. No matches across 181 distinct Maven and 341 npm package versions. A preliminary scan requested before Surefire finished failed closed on the missing report. Rechecking after completion passed. |
+| `scripts/check-secrets.ps1`, `git diff --cached --check` and manual review | Gitleaks found no matches in the local history, staged additions or working sources. Whitespace, local documentation links, ignored outputs and sensitive addition checks passed. |
+| UI inspection and cleanup | Inspected the mobile status and local résumé search screens and desktop reviewer view. Confirmed no remaining test containers, listeners or model processes. |
+
+## Boundaries and next steps
+
+The regression used synthetic data, controlled job responses and the approved offline model. Scans cover known advisories in the snapshots and the local default Gitleaks rules. They cannot certify the absence of vulnerabilities or sensitive information. Build plugins, host software, container layers and inference binaries are outside the Maven and npm audit. See [the regression guide](docs/REGRESSION.md) and [security notes](SECURITY.md). No external accounts, system installations, paid services, email delivery, deployment, remote Git operations or real job refresh were used. Cost ₹0.
+
+Milestone 10 covers non-root images, Docker Compose and local storage verification.

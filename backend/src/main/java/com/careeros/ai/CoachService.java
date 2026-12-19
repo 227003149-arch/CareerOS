@@ -2,7 +2,7 @@ package com.careeros.ai;
 
 import com.careeros.common.*;
 import com.careeros.resume.ResumeText;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import java.util.*;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;

@@ -12,7 +12,9 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional(readOnly = true)
 class GoalService {
     enum Priority { LOW, MEDIUM, HIGH }
-    record Step(@NotBlank @Size(max=180) String title, boolean completed) {}
+    record Step(@NotBlank @Size(max=180) String title, Boolean completed) {
+        Step { completed = Boolean.TRUE.equals(completed); }
+    }
     record GoalInput(@NotBlank @Size(max=180) String title, @NotBlank @Size(max=100) String category,
                  @NotNull Priority priority, LocalDate deadline, @Min(0) @Max(100) Integer progress,
                  @Size(max=50) List<@NotNull @Valid Step> milestones) {}

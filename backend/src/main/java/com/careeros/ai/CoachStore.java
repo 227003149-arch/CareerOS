@@ -1,7 +1,7 @@
 package com.careeros.ai;
 
 import com.careeros.common.*;
-import com.fasterxml.jackson.databind.*;
+import tools.jackson.databind.*;
 import java.time.OffsetDateTime;
 import java.util.*;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -29,7 +29,7 @@ class CoachStore {
         return db.sql("select title,revision,body::text from coaching_records where user_id=? and kind=? and id=?")
             .params(user,kind.name(),id).query((r,n)->{
                 try { return new Entry(id,r.getString(1),r.getInt(2),json.readTree(r.getString(3))); }
-                catch (java.io.IOException e) { throw new IllegalStateException("Invalid stored coaching data."); }
+                catch (tools.jackson.core.JacksonException e) { throw new IllegalStateException("Invalid stored coaching data."); }
             }).optional().orElseThrow(Workspace::missing);
     }
 

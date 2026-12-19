@@ -4,7 +4,7 @@ Acceptance tests and delivery boundaries are in docs/ACCEPTANCE.md. This specifi
 
 ### Local M9 scope
 
-Run full native and vector regressions with the existing offline model. Require at least 80% coverage of backend lines and branches, backend lines in each feature package, and frontend lines, branches, statements and functions. Verify installed and transitive dependencies, check public advisory snapshots offline, and scan local Git history, staged changes and working sources for secrets. Block release for incomplete suites, missing evidence or unresolved matches. See [the regression guide](docs/REGRESSION.md).
+Use the approved Spring Boot 4, Spring Framework 7 and JUnit 6 upgrade while retaining Java 21 and React. Run full native and vector regressions with the existing offline model. Require at least 80% coverage of backend lines and branches, backend lines in each feature package, and frontend lines, branches, statements and functions. Verify installed and transitive dependencies, check public advisory snapshots offline, and scan local Git history, staged changes and working sources for secrets. Block release for incomplete suites, missing evidence or unresolved matches. See [the regression guide](docs/REGRESSION.md).
 
 ### Local M8 scope
 
@@ -82,7 +82,7 @@ Use JavaScript, not TypeScript, unless I explicitly approve a change.
 ### Backend
 
 - Java 21
-- Spring Boot
+- Spring Boot 4 with Spring Framework 7
 - Maven
 - Spring Web
 - Spring Security
@@ -123,7 +123,7 @@ Design the AI provider integration so that another provider or a local model can
 
 ### Testing
 
-- JUnit 5
+- JUnit 6
 - Mockito
 - AssertJ
 - Spring Boot Test

@@ -1,6 +1,6 @@
 package com.careeros.ai;
 
-import com.fasterxml.jackson.databind.*;
+import tools.jackson.databind.*;
 import java.net.*;
 import java.net.http.*;
 import java.time.Duration;
@@ -34,8 +34,8 @@ final class LocalChatModel implements ChatModel {
                 if (result.statusCode()==429) throw new ModelProvider.Limited();
                 if (result.statusCode()!=200) throw new IllegalStateException("Local model unavailable.");
                 var choice=json.readTree(body.readNBytes(16384)).at("/choices/0");
-                if (!choice.path("finish_reason").asText().equals("stop")) throw new ModelProvider.Invalid();
-                var message=new AssistantMessage(choice.at("/message/content").asText());
+                if (!choice.path("finish_reason").asString().equals("stop")) throw new ModelProvider.Invalid();
+                var message=new AssistantMessage(choice.at("/message/content").asString());
                 return new ChatResponse(List.of(new Generation(message)));
             }
         } catch (InterruptedException e) {

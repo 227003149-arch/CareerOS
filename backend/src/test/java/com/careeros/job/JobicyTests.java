@@ -17,7 +17,7 @@ class JobicyTests {
         assertThat(row.company()).isEqualTo("Sample & Co");
         assertThat(row.description()).isEqualTo("Practice SQL");
         assertThat(Jobicy.parse("{\"jobs\":[]}".getBytes())).isEmpty();
-        for(var bad:List.of("{}",SINGLE.replace("jobicy.com","jobicy.com.example.invalid"),
+        for(var bad:List.of("{", "{}", "{\"jobs\":[{}]}",SINGLE.replace("jobicy.com","jobicy.com.example.invalid"),
                 SINGLE.replace("https://","http://"),SINGLE.replace("14","0"),
                 SINGLE.replace("\"id\":14","\"id\":14,\"expiryDate\":\"2010-01-01T00:00:00Z\""))) {
             assertThatThrownBy(()->Jobicy.parse(bad.getBytes())).isInstanceOf(IOException.class);

@@ -20,9 +20,13 @@ class CoachController {
     record Answer(@PositiveOrZero int revision,@NotBlank @Size(max=1800) String answer) {}
     record Roadmap(@NotBlank @Size(max=100) String role,@NotBlank @Size(max=80) String experience,
                    @NotBlank @Size(max=400) String goal,@NotBlank @Size(max=500) String topics,
-                   @Min(1) @Max(40) int weeklyHours, UUID replaceId, @PositiveOrZero int revision) {}
+                   @Min(1) @Max(40) int weeklyHours, UUID replaceId, @PositiveOrZero Integer revision) {
+        Roadmap { if (revision==null) revision=0; }
+    }
     record Progress(@PositiveOrZero int revision,@PositiveOrZero int step,@NotNull Boolean completed) {}
-    record Message(@NotBlank @Size(max=350) String question,UUID resumeId,UUID threadId,@PositiveOrZero int revision) {}
+    record Message(@NotBlank @Size(max=350) String question,UUID resumeId,UUID threadId,@PositiveOrZero Integer revision) {
+        Message { if (revision==null) revision=0; }
+    }
 
     private final CoachService service;
     CoachController(CoachService service) { this.service=service; }

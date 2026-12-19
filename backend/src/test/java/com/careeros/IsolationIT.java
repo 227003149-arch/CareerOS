@@ -1,11 +1,11 @@
 package com.careeros;
 
 import com.careeros.security.AccessTokens;
-import com.fasterxml.jackson.databind.*;
+import tools.jackson.databind.*;
 import java.util.*;
 import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
@@ -106,7 +106,7 @@ class IsolationIT {
             "sha256","accessToken","audience","refresh_tokens","audit_logs","document_embeddings");
         for (var table:List.of("job_applications","interviews","skills","career_goals","resumes","coaching_records","job_listings","notifications"))
             assertThat(export.at("/workspace/"+table).size()).as(table).isOne();
-        assertThat(export.at("/workspace/job_applications/0/status").asText()).isEqualTo("SAVED");
+        assertThat(export.at("/workspace/job_applications/0/status").asString()).isEqualTo("SAVED");
         assertThat(export.at("/workspace/notifications/0/read_at").isNull()).isTrue();
     }
 

@@ -68,3 +68,7 @@ Follow Auth.jsx → services/account.js → SecurityConfig → AuthController �
 2. Trace the JaCoCo agent in backend/pom.xml through the [regression sequence](REGRESSION.md). Why does a unit-only run fail the final check?
 3. Find a transitive library in backend/target/bom.cdx.json. Identify the managed version and the direct dependency that brought it in. Compare the resolved version with the offline advisory result.
 4. Explain why a clean Git diff alone misses earlier commits and untracked source. Keep all scanner findings private.
+
+### Follow a framework upgrade
+
+Start at backend/pom.xml and compare its managed versions with the generated inventory. Follow a request through GoalService.Step, then read CoreIT.skillsAndMilestones. Jackson 3 treats a missing primitive differently, so the optional flag has an explicit default. Compare that with the test for a numeric application status, which must still fail. Verify both cases before changing global JSON settings.

@@ -17,6 +17,7 @@ $report=[xml](Get-Content "$target/surefire-reports/TEST-com.careeros.SecurityTe
 $classpath=($report.testsuite.properties.property | Where-Object name -eq 'java.class.path').value
 $repo=($report.testsuite.properties.property | Where-Object name -eq 'localRepository').value
 if (!$repo) { $repo=Join-Path $HOME '.m2/repository' }
+$jarNames=[Collections.Generic.HashSet[string]]::new()
 $components=foreach ($jar in $classpath.Split([IO.Path]::PathSeparator)) {
     if (!$jar.EndsWith('.jar')) { continue }
     $parts=[IO.Path]::GetRelativePath($repo,$jar).Replace('\','/').Split('/')
@@ -25,9 +26,34 @@ $components=foreach ($jar in $classpath.Split([IO.Path]::PathSeparator)) {
     $artifact=$parts[-3]
     $version=$parts[-2]
     if (!$parts[-1].StartsWith("$artifact-$version")) { throw 'Unrecognized artifact name' }
+    [void]$jarNames.Add($parts[-1])
     @{type='library';group=$group;name=$artifact;version=$version;purl="pkg:maven/$group/$artifact@$version"}
 }
 if (!$components.Count) { throw 'No resolved Maven dependencies' }
+# Boot's packaging step adds launcher classes and a tools JAR outside the test classpath.
+$build=@(Get-ChildItem $target -Filter 'careeros-*.jar' -File)
+if ($build.Count -ne 1) { throw 'Expected one executable application JAR' }
+$archive=[IO.Compression.ZipFile]::OpenRead($build[0].FullName)
+try {
+    $reader=[IO.StreamReader]::new($archive.GetEntry('META-INF/MANIFEST.MF').Open())
+    try { $manifest=$reader.ReadToEnd() } finally { $reader.Dispose() }
+    if ($manifest -notmatch '(?m)^Spring-Boot-Version: (\d+\.\d+\.\d+)\r?$') { throw 'Unknown Spring Boot packaging version' }
+    $boot=$Matches[1]
+    $libs=@($archive.Entries | Where-Object FullName -like 'BOOT-INF/lib/*.jar')
+    if (!$libs.Count -or !$archive.GetEntry('org/springframework/boot/loader/launch/JarLauncher.class')) {
+        throw 'Incomplete Spring Boot archive'
+    }
+    $extra=@('spring-boot-loader')
+    foreach ($lib in $libs) {
+        if ($jarNames.Contains($lib.Name)) { continue }
+        if ($lib.Name -ne "spring-boot-jarmode-tools-$boot.jar") { throw 'Unaccounted packaged dependency' }
+        $extra+='spring-boot-jarmode-tools'
+    }
+    foreach ($name in $extra) {
+        $components+=@{type='library';group='org.springframework.boot';name=$name;version=$boot;purl="pkg:maven/org.springframework.boot/$name@$boot"}
+    }
+    Write-Output "Verified $($libs.Count) packaged libraries and Spring Boot launcher."
+} finally { $archive.Dispose() }
 $sbom=Join-Path $target 'bom.cdx.json'
 @{bomFormat='CycloneDX';specVersion='1.5';version=1;components=@($components)} |
     ConvertTo-Json -Depth 5 | Set-Content $sbom -Encoding utf8
