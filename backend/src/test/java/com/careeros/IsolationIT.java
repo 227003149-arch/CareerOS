@@ -110,6 +110,28 @@ class IsolationIT {
         assertThat(export.at("/workspace/notifications/0/read_at").isNull()).isTrue();
     }
 
+    @Autowired
+    @org.springframework.beans.factory.annotation.Qualifier("requestMappingHandlerMapping")
+    org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping routes;
+
+    @Test void businessRoutesUseResponseBodiesAndValidationNeverEchoesSubmittedMarkup() throws Exception {
+        var handlers=routes.getHandlerMethods().values().stream()
+            .filter(h->h.getBeanType().getPackageName().startsWith("com.careeros.")).toList();
+        assertThat(handlers).isNotEmpty();
+        for (var handler:handlers) {
+            assertThat(handler.getBeanType().isAnnotationPresent(org.springframework.web.bind.annotation.RestController.class))
+                .as(handler.toString()).isTrue();
+            assertThat(handler.getMethod().getGenericReturnType().getTypeName())
+                .doesNotContain("ModelAndView","SseEmitter","FragmentsRendering","org.springframework.web.servlet.View");
+        }
+        var response=mvc.perform(post(API+"/auth/login").with(csrf().asHeader()).contentType("application/json")
+                .content(json.writeValueAsBytes(Map.of("email","<b>PrivateFixtureOnly</b>","password","fixture"))))
+            .andExpect(status().isBadRequest()).andReturn();
+        assertThat(response.getModelAndView()).isNull();
+        assertThat(response.getResponse().getContentType()).startsWith("application/problem+json");
+        assertThat(response.getResponse().getContentAsString()).contains("fieldErrors").doesNotContain(MARKER,"<b>");
+    }
+
     @Test void suspensionRevokesRealBearerAndRefreshFamiliesAcrossModules() throws Exception {
         var token=UUID.randomUUID().toString();
         var digest=java.security.MessageDigest.getInstance("SHA-256").digest(token.getBytes(java.nio.charset.StandardCharsets.UTF_8));

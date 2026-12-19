@@ -47,6 +47,11 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     include: ['tests/**/*.test.jsx'],
-    coverage: { include: ['src/{pages,services,components,layouts,hooks,utils,context}/**/*.{js,jsx}'] },
+    allowOnly: false,
+    coverage: {
+      include: ['src/**/*.{js,jsx}'],
+      reporter: ['text', 'html', 'json', 'json-summary'],
+      thresholds: { lines: 80, branches: 80, functions: 80, statements: 80 },
+    },
   },
 })

@@ -238,3 +238,34 @@ The final suite counted 133 tests once each. The repeated reviewer check and the
 ## Limits and next steps
 
 This review used synthetic records, temporary databases, a simulated job feed and the approved offline model. No external accounts, paid services, real email, live job refresh, remote Git operation, system installation or deployment were used. Cost was ₹0. Single-process counters reset on restart. Deployment needs TLS and host policies, protected storage, isolated PDF processing and operational controls. A local staged diff scan is limited in scope. M9 covers full regression, coverage gates, dependency advisories and broader secret checks.
+
+# Milestone 9 · Regression, coverage and security checks
+
+19 December 2026 · 0.9.0 development checkpoint · **release blocked by three Spring advisories**
+
+[Run the checks](docs/REGRESSION.md) · [Review the remaining Spring findings](docs/REGRESSION.md#spring-release-blocker)
+
+Added a repeatable PowerShell runner, JaCoCo and Vitest thresholds, report completeness checks, offline advisory comparison, and history, index and working file scans. Added verification of JSON validation errors and controller response types. The Edge candidate journey now checks direct access to /admin, prevents admin API reads by the member UI and returns to the dashboard with the keyboard.
+
+## Commands and observed results
+
+| Command or check | Result |
+| --- | --- |
+| `pwsh -NoProfile -File scripts/prepare-checks.ps1` | Downloaded pinned Gitleaks 8.30.1 and OSV-Scanner 2.8.0 releases with SHA-256 verification into the ignored project cache. Public databases were dated 18 December 23:48 UTC for Maven and 19 December 01:18 UTC for npm. |
+| `mvn.cmd -B -ntp -f backend/pom.xml clean verify` | Resolved compatible patches from public Maven Central and packaged the Java 21 backend. All 27 unit and security tests passed. |
+| `pwsh -NoProfile -File scripts/regression.ps1` | The local runner passed application and coverage stages, then stopped at the dependency gate. An overall nonzero exit is intentional while the three advisories remain. |
+| `npm.cmd ci --offline --no-audit --no-fund`, `npm.cmd ls --all --offline`, lint, Vitest and production build | Installed 301 locked packages from cache. All 64 tests passed. Coverage including the entry point reached 90.93% lines, 83.02% branches, 90.02% functions and 89.21% statements. |
+| `scripts/smoke.ps1` | 25 PostgreSQL tests and 10 native Edge journeys passed. Verified Flyway V1–V5 and V7–V9, transactional SQL assertions, OpenAPI, health and authorization. No schema change. Inspected the 375 px status screen and 1360 px reviewer screen. |
+| `scripts/local-model.ps1 -Verify` | All 8 PgvectorCheck tests passed, including the real local model Edge journey and the populated V8 → V9 → optional V6 migration. |
+| `scripts/check-coverage.ps1` | 134 checks passed with the nested Edge run counted once. JaCoCo XML showed 97.02% lines (1,761/1,815) and 82.07% branches (673/820). Every feature package exceeded 80% lines. Vitest truncates the displayed function percentage for 352/391, which rounds to 90.03%. |
+| Negative controls | `mvn.cmd -o -f backend/pom.xml jacoco:check@regression` rejected unit-only coverage. The completeness gate rejected missing PgvectorCheck. A separate Vitest security-only run with a temporary coverage directory failed all four coverage thresholds as expected. Gitleaks detected a randomly generated synthetic marker with its configured finding exit code. |
+| `scripts/check-secrets.ps1` and staged review | Gitleaks checked all eight prior local commits, staged changes and working sources with no matches. Staged file and sensitive pattern checks passed. Verified local documentation links and ignored runtime and test artifacts. |
+| `scripts/check-dependencies.ps1` | The scan found 26 advisory matches in nine Java artifacts before patching. The final scan checked all 157 Maven and 341 distinct npm package versions. Three Java matches remained and zero npm matches were reported. The lockfile includes six bundled packages whose integrity is provided by the parent archive. Checked identities and versions against the returned inventories. |
+
+## Remediation and decision
+
+Pinned Commons Compress 1.28.0, Commons Lang 3.18.0, Jackson BOM 2.21.10, Log4j 2.25.6, PostgreSQL JDBC 42.7.15 and embedded Tomcat 10.1.63. This cleared 23 advisory matches. The unresolved Spring Web and Web MVC findings are GHSA-549f-4rpc-3rw9, GHSA-j9f9-w8pj-32f8 and GHSA-pc63-qcmh-9cmg. OSV labels two critical. The reviewed API does not use the affected view features. No findings were hidden or waived.
+
+Spring's 6.2 fixes require enterprise support. The free migration to Spring Framework 7 with Spring Boot 4 requires JUnit 6 for Spring tests, conflicting with the specified JUnit 5 stack. Approval for that change is pending. Rerun the full suite and advisory check after migration before marking M9 complete. No milestone tag or release was created.
+
+All work used synthetic fixtures, anonymous public downloads and local services. The job provider was mocked. Confirmed zero remaining test containers, test listeners and model processes. No external account access, cloud provisioning, deployment, system installation, remote Git operations or paid services. Cost ₹0.

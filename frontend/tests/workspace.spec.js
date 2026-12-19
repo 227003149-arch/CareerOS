@@ -68,6 +68,17 @@ test('candidate manages the complete workspace in Edge', async ({page})=>{
   await field('Password').fill(password)
   await click('Sign in')
   await visible('Welcome, Avery')
+  await expect(page.getByRole('link',{name:'Administration'})).toHaveCount(0)
+  const adminRequests=[]
+  const record=request=>{ if(new URL(request.url()).pathname.startsWith('/api/v1/admin/')) adminRequests.push(request.method()) }
+  page.on('request',record)
+  await page.goto('/admin')
+  await expect(page).toHaveURL(/\/unauthorized$/)
+  await visible('Access denied')
+  expect(adminRequests).toEqual([])
+  page.off('request',record)
+  await page.getByRole('link',{name:'Dashboard',exact:true}).press('Enter')
+  await visible('Welcome, Avery')
   await link('Résumés')
   await click('Upload résumé')
   await field('Résumé name').fill('Engineering')

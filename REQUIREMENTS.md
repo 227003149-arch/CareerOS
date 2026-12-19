@@ -2,6 +2,10 @@
 
 Acceptance tests and delivery boundaries are in docs/ACCEPTANCE.md. This specification covers both releases. See ROADMAP.md for current delivery status.
 
+### Local M9 scope
+
+Run full native and vector regressions with the existing offline model. Require at least 80% coverage of backend lines and branches, backend lines in each feature package, and frontend lines, branches, statements and functions. Verify installed and transitive dependencies, check public advisory snapshots offline, and scan local Git history, staged changes and working sources for secrets. Block release for incomplete suites, missing evidence or unresolved matches. See [the regression guide](docs/REGRESSION.md).
+
 ### Local M8 scope
 
 Verify access control, input validation, file handling, AI safety and data separation across the completed modules. Exercise ordinary and administrative accounts, session changes, private and shared records, consent withdrawal, migration from existing data and the browser workflows. Document the [review and remaining risks](docs/ISOLATION.md). Keep external services mocked and use disposable synthetic data.

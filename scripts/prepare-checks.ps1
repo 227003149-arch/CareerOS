@@ -1,0 +1,33 @@
+# Anonymous public downloads for Windows x64. No account, system install or upload.
+#Requires -Version 7.4
+$ErrorActionPreference='Stop'
+$cache=Join-Path (Split-Path $PSScriptRoot) '.local/checks'
+New-Item -ItemType Directory -Force $cache | Out-Null
+function Get-CheckedTool($url,$name,$digest) {
+    $path=Join-Path $cache $name
+    if ((Test-Path $path) -and (Get-FileHash $path).Hash -eq $digest) { return }
+    Invoke-WebRequest -NoProxy -Uri $url -OutFile "$path.part" -TimeoutSec 240
+    if ((Get-FileHash "$path.part").Hash -ne $digest) { throw "Checksum mismatch for $name" }
+    [IO.File]::Move("$path.part",$path,$true)
+}
+$ProgressPreference='SilentlyContinue'
+Get-CheckedTool 'https://github.com/google/osv-scanner/releases/download/v2.8.0/osv-scanner_windows_amd64.exe' 'osv-scanner.exe' 'ab2fb619a98d3288f99d275e4076054abf70d0acdc79b27a88c083533d2aed47'
+Get-CheckedTool 'https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_windows_x64.zip' 'gitleaks.zip' 'd29144deff3a68aa93ced33dddf84b7fdc26070add4aa0f4513094c8332afc4e'
+Expand-Archive -LiteralPath "$cache/gitleaks.zip" -DestinationPath "$cache/gitleaks" -Force
+Write-Output 'Verified local scanner downloads.'
+foreach ($ecosystem in 'Maven','npm') {
+    $folder=Join-Path $cache "osv-scalibr/$ecosystem"
+    New-Item -ItemType Directory -Force $folder | Out-Null
+    $target=Join-Path $folder 'all.zip'
+    $response=Invoke-WebRequest -NoProxy -Uri "https://storage.googleapis.com/osv-vulnerabilities/$ecosystem/all.zip" -OutFile "$target.part" -PassThru -TimeoutSec 600
+    $modified=[DateTimeOffset]::Parse($response.Headers['Last-Modified'][0])
+    if ($modified -lt [DateTimeOffset]::UtcNow.AddDays(-3)) { throw "Stale $ecosystem advisories" }
+    if ((Get-Item "$target.part").Length -ne [long]$response.Headers['Content-Length'][0]) { throw "Incomplete $ecosystem download" }
+    $zip=[IO.Compression.ZipFile]::OpenRead("$target.part")
+    try {
+        if (!$zip.Entries.Count) { throw "Empty $ecosystem download" }
+        Write-Output "$ecosystem - $($zip.Entries.Count) entries as of $($modified.UtcDateTime.ToString('u'))"
+    } finally { $zip.Dispose() }
+    [IO.File]::SetLastWriteTimeUtc("$target.part",$modified.UtcDateTime)
+    [IO.File]::Move("$target.part",$target,$true)
+}

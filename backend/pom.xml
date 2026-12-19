@@ -8,15 +8,25 @@
   </parent>
   <groupId>com.careeros</groupId>
   <artifactId>careeros</artifactId>
-  <version>0.8.0</version>
+  <version>0.9.0</version>
   <properties>
     <java.version>21</java.version>
+    <commons-lang3.version>3.18.0</commons-lang3.version>
+    <jackson-bom.version>2.21.10</jackson-bom.version>
+    <log4j2.version>2.25.6</log4j2.version>
+    <postgresql.version>42.7.15</postgresql.version>
+    <tomcat.version>10.1.63</tomcat.version>
     <flyway.version>11.20.3</flyway.version>
     <testcontainers.version>1.21.4</testcontainers.version>
     <spring-ai.version>1.1.8</spring-ai.version>
   </properties>
   <dependencyManagement>
     <dependencies>
+      <dependency>
+        <groupId>org.apache.commons</groupId>
+        <artifactId>commons-compress</artifactId>
+        <version>1.28.0</version>
+      </dependency>
       <dependency>
         <groupId>org.springframework.ai</groupId>
         <artifactId>spring-ai-bom</artifactId>
@@ -112,6 +122,30 @@
         <version>0.8.14</version>
         <executions>
           <execution><goals><goal>prepare-agent</goal></goals></execution>
+          <!-- Run after both PostgreSQL suites have appended to the clean unit run. -->
+          <execution>
+            <id>regression</id>
+            <phase>none</phase>
+            <goals><goal>check</goal></goals>
+            <configuration>
+              <rules>
+                <rule>
+                  <element>BUNDLE</element>
+                  <limits>
+                    <limit><counter>LINE</counter><value>COVEREDRATIO</value><minimum>0.80</minimum></limit>
+                    <limit><counter>BRANCH</counter><value>COVEREDRATIO</value><minimum>0.80</minimum></limit>
+                  </limits>
+                </rule>
+                <rule>
+                  <element>PACKAGE</element>
+                  <includes><include>com.careeros.*</include></includes>
+                  <limits>
+                    <limit><counter>LINE</counter><value>COVEREDRATIO</value><minimum>0.80</minimum></limit>
+                  </limits>
+                </rule>
+              </rules>
+            </configuration>
+          </execution>
           <execution><id>coverage</id><phase>verify</phase><goals><goal>report</goal></goals></execution>
         </executions>
       </plugin>

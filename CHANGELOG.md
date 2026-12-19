@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.0 · Local verification
+
+- Added a single PowerShell regression command, enforceable JaCoCo and Vitest thresholds, suite completeness checks and per-run browser reports.
+- Added offline Maven and npm advisory checks and redacted history, staged and working file scans.
+- Updated Commons Compress, Commons Lang, Jackson, Log4j, PostgreSQL JDBC and Tomcat. Added regression checks for the administrator route and JSON validation responses. See [verification status](REPORT.md) for any remaining release blockers.
+
 ## 0.8.0 · 2026-12-19
 
 - Enforced session continuity on browser retries and closed other open workspaces on account changes in supporting browsers.

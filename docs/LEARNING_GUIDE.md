@@ -61,3 +61,10 @@ Follow Auth.jsx → services/account.js → SecurityConfig → AuthController �
 3. Compare the browser's session comparison with AccessTokens and the session lookup. Why does the browser also check the session ID if both tokens identify the same user?
 4. Trace the changed PDF test in CoreIT and the deleted conversation test in PgvectorCheck. Locate the point before model usage is reserved.
 5. Read WorkspaceExport before adding a field. Decide who needs the field and add a regression test for both included and excluded data.
+
+## M9 · Diagnose a release gate
+
+1. Compare backend/target/site/jacoco/index.html with frontend/coverage/index.html. Find one branch that lacks a test. What behavior would a useful test demonstrate?
+2. Trace the JaCoCo agent in backend/pom.xml through the [regression sequence](REGRESSION.md). Why does a unit-only run fail the final check?
+3. Find a transitive library in backend/target/bom.cdx.json. Identify the managed version and the direct dependency that brought it in. Compare the resolved version with the offline advisory result.
+4. Explain why a clean Git diff alone misses earlier commits and untracked source. Keep all scanner findings private.

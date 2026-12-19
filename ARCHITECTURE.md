@@ -86,3 +86,7 @@ PublicCardController returns an explicit projection from opt-in community data. 
 Spring Security authorizes routes and checks the administrator role again at the service boundary. Requests derive the owner from the authenticated principal. Repository predicates and composite foreign keys protect private links. V9 binds bookmarks to the listing audience and discussion interactions to posts. WorkspaceExport selects a fixed set of columns per table. A schema addition requires an explicit decision before it can appear in exports.
 
 The SPA rejects nonlocal API paths and keeps a generation counter for in-flight work. Session changes invalidate old responses. Supporting tabs exchange a single change signal over BroadcastChannel. The browser checks session continuity for retries while the API validates each signed request and current session. See [the review](docs/ISOLATION.md) for the test matrix and deployment limits.
+
+## M9 · Local verification
+
+The [regression runner](docs/REGRESSION.md) separates tooling from the application. Neither the SPA nor the Java process contacts a vulnerability service. A clean unit build starts JaCoCo collection. Isolated PostgreSQL suites add execution data in separate processes. The final check consumes the combined report plus Vitest and Playwright results. The dependency inventory uses resolved JARs and the npm lockfile. Gitleaks examines local Git state without a remote. All generated evidence remains ignored.
