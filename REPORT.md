@@ -205,3 +205,36 @@ The initial 49-test frontend suite covered 75.85% of the expanded lines. Added t
 ## Limitations and next steps
 
 Jobicy covers a recent remote-only batch. Direct commercial application links are excluded. A user can paste an official link privately. Availability can change between refreshes. The deterministic score measures wording overlap, offers no hiring guarantee and never submits an application. Explanations require local consent and the offline model. Community profiles are optional and moderation requires a reviewer. Alert refresh is on demand. External email remains unconfigured. Tests use synthetic records and disposable local databases. M8 is the security and cross-module isolation review.
+
+# Milestone 8 · Security review and cross-module isolation
+
+19 December 2026 · CareerOS 0.8.0 · local checkpoint milestone-8
+
+[Review matrix and remaining risks](docs/ISOLATION.md) · [Security notes](SECURITY.md) · [Schema changes](docs/DATABASE.md)
+
+## Findings and changes
+
+- A renewed token previously needed only the same subject for a browser retry. The client now checks the session ID as well, rejects stale responses and signals other open tabs on account changes. Access tokens stay in memory. Added path checks and restricted the options passed to the authenticated client.
+- Source throttles alone did not group repeated attempts against one account. Added bounded account counters for login, password confirmation and code requests. Added production profile checks and method authorization for administrator operations.
+- The export selected entire rows from most tables and removed some fields afterwards. It now selects explicit fields across 19 tables. Unexpected API errors return a reference and omit private exception details from the handler log and response.
+- Application queries filtered private imports, but database references did not enforce every relationship. V9 binds saved jobs to the correct audience and restricts replies and likes to posts. Checked both fresh migration and upgrade of existing bookmarks.
+- Added API and browser security policies. Confirmed that changes to stored document bytes block download, extraction and analysis before model usage. Verified that reinstating an account or restoring consent cannot bring back its earlier session or deleted chat.
+
+## Verification
+
+| Command or check | Final result |
+| --- | --- |
+| `mvn.cmd -B -ntp -f backend/pom.xml clean verify` | 27 unit and security tests passed. Java 21 packaging passed. |
+| `./scripts/smoke.ps1 -IntegrationOnly` and `./scripts/smoke.ps1` | All 24 PostgreSQL integration tests passed on the rerun and the clean run. All 10 native Edge journeys passed. SQL checks, health, OpenAPI and authorization checks passed. The SQL test transaction rolls back its synthetic rows. |
+| `npm.cmd ci --offline --dry-run --no-fund --no-audit` and `npm.cmd ls --offline --depth=0` in frontend | Existing dependencies and lockfile matched. No dependency change. |
+| `npm.cmd run lint`, `npm.cmd test` and `npm.cmd run build` in frontend | Lint, 64 tests and production build passed. Vitest measured 92.61% lines and 83.57% branches. |
+| `npm.cmd run e2e -- reviewer.spec.js --output=../backend/target/reviewer-browser` and local Vite preview via `node --input-type=module` | The separate reviewer test passed. Inspected desktop and mobile administrator views, the mobile dashboard, local search and desktop coach. The built sign-in page loaded in Edge at 375 and 1360 px with expected headers, restricted script and connection policies, no runtime or CSP errors and no horizontal overflow. |
+| `./scripts/local-model.ps1 -Verify` | All eight PgvectorCheck tests passed, including the nested Edge journey with offline generation, grant isolation and the V8 → V9 → optional V6 migration on PostgreSQL 18 with pgvector 0.8.2. |
+| Coverage | Combined JaCoCo lines reached 97.03% (1,763/1,817). Security 100%, authentication 97.20%, user 98.33%, résumé 94.25%, administration 98.15% and AI 97.14%. |
+| Local review | Checked the staged names, diff, `git diff --cached --check`, added lines for credential patterns and personal paths, ignored runtime artifacts and relative documentation links. Verified zero remaining test pgvector containers, model processes and listeners on native and preview test ports. |
+
+The final suite counted 133 tests once each. The repeated reviewer check and the browser journey nested in PgvectorCheck are not counted again. The first integration run exposed a missing goal progress value in a test fixture and a local code replacement failure on Windows. Corrected the fixture and used a direct no-follow write in the private test outbox. Repeated code delivery passed on subsequent runs.
+
+## Limits and next steps
+
+This review used synthetic records, temporary databases, a simulated job feed and the approved offline model. No external accounts, paid services, real email, live job refresh, remote Git operation, system installation or deployment were used. Cost was ₹0. Single-process counters reset on restart. Deployment needs TLS and host policies, protected storage, isolated PDF processing and operational controls. A local staged diff scan is limited in scope. M9 covers full regression, coverage gates, dependency advisories and broader secret checks.

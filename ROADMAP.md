@@ -8,8 +8,8 @@
 - [x] M5 · [Local Spring AI infrastructure](docs/AI.md), consent and usage controls, word-based résumé embeddings, pgvector search and Testcontainers verification. External generation remains disabled.
 - [x] M6 · [Offline career coach](docs/COACH.md) with résumé review, ATS estimates, interview practice, skill gaps, roadmaps and cited chat.
 - [x] M7 · [Job discovery, recommendations, community and moderation](docs/DISCOVERY.md), in-app alerts and admin dashboard. Email remains unconfigured.
-- [ ] M8 · Next up — Security review and cross-module isolation.
-- [ ] M9 · Full regression, coverage gates, dependency and secret checks.
+- [x] M8 · [Security review and cross-module isolation](docs/ISOLATION.md), session protection, private exports, Flyway V9 and local regression checks.
+- [ ] M9 · Next up — Full regression, coverage gates, dependency and secret checks.
 - [ ] M10 · Non-root images, Compose, pgvector and storage verification.
 - [ ] M11 · Authorized GitHub repository and gated CI.
 - [ ] M12 · Approved free services after terms, privacy and quota checks.

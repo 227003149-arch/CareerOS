@@ -2,6 +2,10 @@
 
 Acceptance tests and delivery boundaries are in docs/ACCEPTANCE.md. This specification covers both releases. See ROADMAP.md for current delivery status.
 
+### Local M8 scope
+
+Verify access control, input validation, file handling, AI safety and data separation across the completed modules. Exercise ordinary and administrative accounts, session changes, private and shared records, consent withdrawal, migration from existing data and the browser workflows. Document the [review and remaining risks](docs/ISOLATION.md). Keep external services mocked and use disposable synthetic data.
+
 ### Local M7 scope
 
 Implement sections 8.7–8.9 and the in-app and administrative parts of 7.10–7.12. Use the approved anonymous Jobicy feed with attribution, private manual imports, deterministic ranking and optional consent-gated offline advice. Keep public aliases separate from private accounts. Include reporting, moderation, administrative audit logs and session revocation. Email and direct paid job links remain outside the authorized integrations. See [the guide](docs/DISCOVERY.md).

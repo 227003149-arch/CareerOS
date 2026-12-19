@@ -23,13 +23,16 @@ class Delivery {
         requireConfigured();
         try {
             Path folder = Files.createDirectories(Path.of(directory));
+            if (Files.isSymbolicLink(folder)) throw new IOException();
             try (var files = Files.newDirectoryStream(folder, "*.code")) {
                 for (Path path : files) {
-                    if (Files.getLastModifiedTime(path).toMillis() < System.currentTimeMillis()-1200000)
+                    if (Files.getLastModifiedTime(path,LinkOption.NOFOLLOW_LINKS).toMillis() < System.currentTimeMillis()-1200000)
                         Files.deleteIfExists(path);
                 }
             }
-            Files.writeString(folder.resolve(purpose+"-"+Codes.digest(address)+".code"),code);
+            Path target=folder.resolve(purpose+"-"+Codes.digest(address)+".code");
+            Files.writeString(target,code,LinkOption.NOFOLLOW_LINKS,StandardOpenOption.CREATE,
+                StandardOpenOption.TRUNCATE_EXISTING,StandardOpenOption.WRITE);
         } catch (IOException e) {
             throw new ResponseStatusException(SERVICE_UNAVAILABLE, "Local delivery unavailable.");
         }

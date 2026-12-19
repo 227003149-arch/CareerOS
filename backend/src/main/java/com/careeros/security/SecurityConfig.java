@@ -3,6 +3,7 @@ package com.careeros.security;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.*;
+import org.springframework.core.env.Environment;
 import org.springframework.http.*;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -14,21 +15,42 @@ import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 
 @Configuration
+@org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity
 public class SecurityConfig {
     @Bean
     PasswordEncoder passwords() {
         return new Pbkdf2PasswordEncoder("",16,600000,Pbkdf2PasswordEncoder.SecretKeyFactoryAlgorithm.PBKDF2WithHmacSHA256);
     }
 
+    static void validateProfiles(Environment env, boolean secure, boolean docsEnabled) {
+        if (!env.matchesProfiles("prod")) return;
+        if (!secure || docsEnabled || env.matchesProfiles("local")
+                || env.getProperty("springdoc.swagger-ui.enabled",Boolean.class,false)
+                || !env.getProperty("careeros.outbox","").isBlank()
+                || !env.getProperty("careeros.resume-directory","").isBlank()
+                || !env.getProperty("CAREEROS_LOCAL_KEY","").isBlank())
+            throw new IllegalStateException("Development settings are incompatible with the production profile.");
+    }
+
     @Bean
-    SecurityFilterChain apiSecurity(HttpSecurity http, AccessTokens decoder,
+    SecurityFilterChain apiSecurity(HttpSecurity http, AccessTokens decoder, Environment env,
             @Value("${careeros.secure:true}") boolean secure,
             @Value("${springdoc.api-docs.enabled:false}") boolean docsEnabled) throws Exception {
+        validateProfiles(env,secure,docsEnabled);
         var csrf = new CookieCsrfTokenRepository();
         csrf.setCookieCustomizer(c -> c.httpOnly(true).sameSite("Strict").secure(secure).path("/"));
         return http
+            .headers(h -> h
+                .referrerPolicy(r -> r.policy(org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy.NO_REFERRER))
+                .addHeaderWriter((request,response)->{
+                    if (request.getRequestURI().startsWith("/api/")) {
+                        response.setHeader("Cache-Control","no-store");
+                        response.setHeader("Content-Security-Policy","default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'");
+                        response.setHeader("Cross-Origin-Resource-Policy","same-origin");
+                    }
+                }))
             .csrf(c -> c.csrfTokenRepository(csrf))
-            .oauth2ResourceServer(o -> o.jwt(j -> j.decoder(decoder).jwtAuthenticationConverter(jwt ->
+            .oauth2ResourceServer(o -> o.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)).jwt(j -> j.decoder(decoder).jwtAuthenticationConverter(jwt ->
                 new JwtAuthenticationToken(jwt,List.of(new SimpleGrantedAuthority("ROLE_"+jwt.getClaimAsString("role")))))))
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .requestCache(c -> c.disable())

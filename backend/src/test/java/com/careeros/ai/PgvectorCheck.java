@@ -32,10 +32,21 @@ class PgvectorCheck {
     @DynamicPropertySource
     static void configure(DynamicPropertyRegistry settings) {
         POSTGRES.start();
-        // Exercise an upgrade from native V7 into the optional V6 extension.
-        org.flywaydb.core.Flyway.configure()
-            .dataSource(POSTGRES.getJdbcUrl(),POSTGRES.getUsername(),POSTGRES.getPassword())
-            .locations("classpath:db/migration").load().migrate();
+        var dataSource=new org.springframework.jdbc.datasource.DriverManagerDataSource(
+            POSTGRES.getJdbcUrl(),POSTGRES.getUsername(),POSTGRES.getPassword());
+        var nativeConfig=org.flywaydb.core.Flyway.configure().dataSource(dataSource).locations("classpath:db/migration");
+        nativeConfig.target("8").load().migrate();
+        JdbcTemplate legacy=new JdbcTemplate(dataSource);
+        var member=legacy.queryForObject("""
+            insert into users(email,password_hash,status) values ('upgrade@example.invalid','fixture','ACTIVE') returning id
+            """,UUID.class);
+        legacy.update("""
+            insert into job_listings(user_id,provider_id,company,title,location,experience,remote,url,description,expires_at)
+            values (?,null,'Example','Import','','',false,'https://example.invalid/sample','Synthetic',null),
+                   (null,97,'Example','Feed','','',true,'https://example.invalid/archive','Synthetic',now())
+            """,member);
+        legacy.update("insert into saved_jobs(user_id,job_id) select ?,id from job_listings",member);
+        org.flywaydb.core.Flyway.configure().dataSource(dataSource).locations("classpath:db/migration").load().migrate();
         settings.add("spring.datasource.url",POSTGRES::getJdbcUrl);
         settings.add("spring.datasource.username",POSTGRES::getUsername);
         settings.add("spring.datasource.password",POSTGRES::getPassword);
@@ -45,9 +56,17 @@ class PgvectorCheck {
 
     @Autowired JdbcTemplate db;
 
+    @Test void existingBookmarksRetainCorrectOwnershipAfterUpgrade() {
+        assertThat(db.queryForList("""
+            select s.shared from saved_jobs s join users u on u.id=s.user_id
+            join job_listings j on j.id=s.job_id and j.audience=s.audience
+            where u.email='upgrade@example.invalid' order by s.shared
+            """,Boolean.class)).containsExactly(false,true);
+    }
+
     @Test void vectorCanBeEnabledAfterNativeCoachingMigration() {
-        assertThat(db.queryForList("select version from flyway_schema_history where success and version in ('6','7','8') order by installed_rank",
-            String.class)).containsExactly("7","8","6");
+        assertThat(db.queryForList("select version from flyway_schema_history where success and version in ('6','7','8','9') order by installed_rank",
+            String.class)).containsExactly("7","8","9","6");
     }
 
     @org.springframework.boot.test.web.server.LocalServerPort int port;
@@ -205,6 +224,15 @@ class PgvectorCheck {
         assertThat(end.body().at("/turns/2/citations").size()).isZero();
         assertThat(end.body().at("/turns/2/answer").asText()).contains("no matching evidence");
         policy.consent(a,false);
+        assertThat(count("coaching_records",a)).isZero();
+        var oldThread=new CoachController.Message("What are my skills?",null,first.id(),2);
+        var usage=count("ai_usage",a);
+        assertThatThrownBy(()->coach.chat(a,oldThread))
+            .isInstanceOf(ResponseStatusException.class).hasMessageContaining("403");
+        policy.consent(a,true);
+        assertThatThrownBy(()->coach.chat(a,oldThread))
+            .isInstanceOf(ResponseStatusException.class).hasMessageContaining("404");
+        assertThat(count("ai_usage",a)).isEqualTo(usage);
         assertThat(count("coaching_records",a)).isZero();
     }
 

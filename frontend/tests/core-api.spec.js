@@ -11,6 +11,10 @@ test('authenticated workspace through Vite, Spring and PostgreSQL', async ({ req
   const email = randomUUID()+'@example.invalid'
   const password = randomUUID()
   const csrf = await request.get(base+'/auth/csrf')
+  expect(csrf.headers()['cache-control']).toContain('no-store')
+  expect(csrf.headers()['referrer-policy']).toBe('no-referrer')
+  expect(csrf.headers()['content-security-policy']).toContain("frame-ancestors 'none'")
+  expect(csrf.headers()['access-control-allow-origin']).toBeUndefined()
   const headers = { 'X-XSRF-TOKEN': (await csrf.json()).token }
   async function send(method, path, data, expected = 200) {
     const response = await request.fetch(base+path, { method, headers, data })

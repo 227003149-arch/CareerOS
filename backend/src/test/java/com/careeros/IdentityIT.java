@@ -115,6 +115,20 @@ class IdentityIT {
         call(get(ME).header("Authorization","Bearer "+token(current)),null,401);
     }
 
+    @Test void limitsRepeatedFailuresByNormalizedAddressAndBoundsCodeDelivery() throws Exception {
+        var code=register();
+        call(post(AUTH+"verify"),Map.of("code",code),200);
+        for(int i=0;i<5;i++) {
+            var attempt=Map.of("email",i%2==0?email.toUpperCase(Locale.ROOT):email,"password","invalid fixture");
+            String source="192.0.2."+(i+1);
+            call(post(AUTH+"login").with(r->{r.setRemoteAddr(source);return r;}),attempt,401);
+        }
+        var blocked=call(post(AUTH+"login"),credentials,429);
+        assertThat(blocked.getContentAsString()).doesNotContain(email,password);
+        for(int i=0;i<3;i++) call(post(AUTH+"forgot"),Map.of("email",email),200);
+        call(post(AUTH+"forgot"),Map.of("email",email),429);
+    }
+
     @Test void profileOwnershipAndAccountChanges() throws Exception {
         String auth="Bearer "+token(login());
         var events=call(get("/api/v1/notifications").header("Authorization",auth),null,200);

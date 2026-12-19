@@ -66,7 +66,7 @@ it('explains rate limits and field errors', () => {
 })
 
 it.each(['original','different'])('only retries updates for the original account after renewal (%s)', async next => {
-  const jwt = sub => 'test.'+btoa(JSON.stringify({sub}))+'.fixture'
+  const jwt = sub => 'test.'+btoa(JSON.stringify({sub,sid:'same-session'}))+'.fixture'
   http.get.mockResolvedValue({data:{token:'csrf'}})
   http.request.mockResolvedValueOnce({data:{accessToken:jwt('original')}})
     .mockRejectedValueOnce({response:{status:401}})
@@ -122,4 +122,52 @@ it('only downloads signed bytes through the authenticated client',async ()=>{
     vi.unstubAllGlobals()
     vi.useRealTimers()
   }
+})
+
+it('rejects external paths and never forwards arbitrary request configuration',async ()=>{
+  await expect(account('https://example.invalid/me')).rejects.toThrow('Invalid API path')
+  await expect(submit('//example.invalid')).rejects.toThrow('Invalid API path')
+  await expect(account('/resumes/../me')).rejects.toThrow('Invalid API path')
+  expect(http.get).not.toHaveBeenCalled()
+  http.get.mockResolvedValue({data:{token:'csrf'}})
+  http.request.mockResolvedValueOnce({data:{accessToken:'temporary'}})
+  await submit('/auth/login')
+  await account('/me',undefined,'get',{baseURL:'https://example.invalid'})
+  expect(http.get).toHaveBeenLastCalledWith('/me',{headers:{Authorization:'Bearer temporary'}})
+})
+
+it.each([['old','replacement'],[undefined,undefined]])('requires a matching session for a retry (%s to %s)',async (old,next)=>{
+  const jwt=sid=>'test.'+btoa(JSON.stringify({sub:'original',sid}))+'.fixture'
+  http.get.mockResolvedValue({data:{token:'csrf'}})
+  http.request.mockResolvedValueOnce({data:{accessToken:jwt(old)}})
+    .mockRejectedValueOnce({response:{status:401}})
+    .mockResolvedValueOnce({data:{accessToken:jwt(next)}})
+  await submit('/auth/login')
+  await expect(account('/me',{fullName:'New'},'put')).rejects.toMatchObject({response:{status:401}})
+  expect(http.request).toHaveBeenCalledTimes(3)
+})
+
+it('discards a late private response after sign-out',async ()=>{
+  http.get.mockResolvedValueOnce({data:{token:'csrf'}})
+  http.request.mockResolvedValueOnce({data:{accessToken:'temporary'}})
+  await submit('/auth/login')
+  let finish
+  http.get.mockReturnValueOnce(new Promise(resolve=>{finish=resolve}))
+  const stale=account('/me/export')
+  forget()
+  finish({data:{private:'old session'}})
+  await expect(stale).rejects.toMatchObject({response:{status:401}})
+})
+
+it('blocks an update when sign-out occurs during the CSRF bootstrap',async ()=>{
+  http.get.mockResolvedValueOnce({data:{token:'csrf'}})
+  http.request.mockResolvedValueOnce({data:{accessToken:'temporary'}})
+  await submit('/auth/login')
+  let finish
+  http.get.mockReturnValueOnce(new Promise(resolve=>{finish=resolve}))
+  const update=account('/applications',{company:'Sample'},'post')
+  forget()
+  finish({data:{token:'csrf'}})
+  await expect(update).rejects.toMatchObject({response:{status:401}})
+  expect(http.request).toHaveBeenCalledOnce()
 })

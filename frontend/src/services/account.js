@@ -3,43 +3,108 @@ import axios from 'axios'
 const http = axios.create({ baseURL: '/api/v1', timeout: 15000 })
 let access
 let renewal
+let epoch=0
+const channelName='careeros-session-state'
 
 export function forget() {
-  access = undefined
+  epoch++
+  access=undefined
+  renewal=undefined
+}
+
+function changed() {
+  if (!window.BroadcastChannel) return
+  const channel=new window.BroadcastChannel(channelName)
+  channel.postMessage('changed')
+  channel.close()
+}
+
+export function watchSession(exit) {
+  const channel=window.BroadcastChannel && new window.BroadcastChannel(channelName)
+  if (channel) channel.onmessage=()=>{ forget();exit() }
+  const restore=event=>{ if(event.persisted) window.location.reload() }
+  window.addEventListener('pageshow',restore)
+  return ()=>{
+    channel?.close()
+    window.removeEventListener('pageshow',restore)
+  }
+}
+
+function localPath(path) {
+  const route=path.split('?')[0]
+  if (!/^\/[a-zA-Z0-9_-]+(?:\/[a-zA-Z0-9_-]+)*$/.test(route)) throw new InputError('Invalid API path.')
+}
+
+function current(expected) {
+  if (expected!==epoch) throw Object.assign(new Error('Session changed.'),{response:{status:401}})
+}
+
+// The server verifies JWTs. This comparison only decides whether the browser may retry.
+function sameSession(before,after) {
+  try {
+    const claims=token=>JSON.parse(atob(token.split('.')[1].replaceAll('-', '+').replaceAll('_', '/')))
+    const a=claims(before),b=claims(after)
+    return !!a.sub && !!a.sid && a.sub===b.sub && a.sid===b.sid
+  } catch { return false }
 }
 
 export async function submit(path, data = {}, method = 'post', token) {
+  localPath(path)
+  const started=epoch
   const csrf = await http.get('/auth/csrf')
+  current(started)
   const headers = { 'X-XSRF-TOKEN': csrf.data.token }
   if (token) headers.Authorization = 'Bearer ' + token
   const response = await http.request({ url: path, method, data, headers,
     ...((path.startsWith('/ai/coach/') || path.endsWith('/explain')) ? {timeout:75000} : path==='/jobs/feed' ? {timeout:25000} : {}) })
-  if (response.data?.accessToken) access = response.data.accessToken
+  current(started)
+  if (path==='/auth/login' || path==='/auth/refresh') {
+    if (!response.data?.accessToken) throw new InputError('Session unavailable.')
+    if(path==='/auth/login') { forget();changed() }
+    if (access && !sameSession(access,response.data.accessToken)) {
+      forget()
+      throw Object.assign(new Error('Session changed.'),{response:{status:401}})
+    }
+    access=response.data.accessToken
+  } else if (['/auth/logout','/auth/reset','/auth/confirm-email','/me/password'].includes(path)
+          || (path==='/me' && method==='delete')) {
+    forget()
+    changed()
+  }
   return response.data
 }
 
 function renew() {
   if (!renewal) {
-    const refresh = () => submit('/auth/refresh')
-    renewal = (navigator.locks ? navigator.locks.request('careeros-session', refresh) : refresh())
-      .finally(() => { renewal = undefined })
+    const started=epoch
+    const refresh = () => { current(started); return submit('/auth/refresh') }
+    const pending = (navigator.locks ? navigator.locks.request('careeros-session', refresh) : refresh())
+      .finally(() => { if(renewal===pending) renewal=undefined })
+    renewal=pending
   }
   return renewal
 }
 
 export async function account(path = '/me', data, method = 'get', options = {}) {
-  const previous = access
+  localPath(path)
+  const started=epoch
+  const previous=access
   if (!access) await renew()
-  const request = () => method === 'get'
-    ? http.get(path, { ...options, headers: { Authorization: 'Bearer ' + access } }).then(r => r.data)
-    : submit(path, data, method, access)
+  const request=async ()=>{
+    current(started)
+    if (method!=='get') return submit(path,data,method,access)
+    const config=options.responseType==='blob'?{responseType:'blob'}:{}
+    const response=await http.get(path,{...config,headers:{Authorization:'Bearer '+access}})
+    current(started)
+    return response.data
+  }
   try {
     return await request()
   } catch (error) {
-    if (!previous || error.response?.status !== 401) throw error
-    await renew()
-    const subject = token => JSON.parse(atob(token.split('.')[1].replaceAll('-', '+').replaceAll('_', '/'))).sub
-    if (subject(previous) !== subject(access)) {
+    if (!previous || error.response?.status!==401 || started!==epoch) throw error
+    if (previous===access) await renew()
+    current(started)
+    if (!sameSession(previous,access)) {
       forget()
       throw error
     }

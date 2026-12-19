@@ -18,6 +18,7 @@ public class IdentityService {
     private final AccessTokens access;
     private final ApplicationEventPublisher events;
     private final String dummy;
+    private final AttemptGuard attempts=new AttemptGuard(java.time.Clock.systemUTC());
 
     IdentityService(IdentityStore store, PasswordEncoder passwords, Delivery delivery, AccessTokens access,
                     ApplicationEventPublisher events) {
@@ -42,6 +43,7 @@ public class IdentityService {
     public void register(String email, String password, String name) {
         delivery.requireConfigured();
         String address=normalize(email);
+        attempts.reserve("verify:"+Codes.digest(address),3);
         store.register(address,passwords.encode(password),name.strip())
             .ifPresent(id -> send(id,"verify",address));
     }
@@ -54,6 +56,7 @@ public class IdentityService {
 
     public void request(String email, String purpose) {
         delivery.requireConfigured();
+        attempts.reserve(purpose+":"+Codes.digest(normalize(email)),3);
         String expected=purpose.equals("verify") ? "PENDING" : "ACTIVE";
         store.byEmail(normalize(email)).flatMap(a -> store.lock(a.id()))
             .filter(a -> a.status().equals(expected) && a.email().equals(normalize(email)))
@@ -85,11 +88,14 @@ public class IdentityService {
     }
 
     public Tokens login(String email, String password) {
+        String key="login:"+Codes.digest(normalize(email));
+        attempts.reserve(key,5);
         var candidate=store.byEmail(normalize(email));
         if (!passwords.matches(password,candidate.map(IdentityStore.Account::passwordHash).orElse(dummy)))
             throw denied();
         var account=candidate.flatMap(a -> store.lock(a.id()).filter(a::equals))
             .filter(a -> a.status().equals("ACTIVE")).orElseThrow(IdentityService::denied);
+        attempts.clear(key);
         return tokens(account,store.start(account.id()));
     }
 
@@ -112,14 +118,18 @@ public class IdentityService {
     }
 
     private void confirm(UUID id, String password) {
-        var account=store.lock(id).orElseThrow(IdentityService::denied);
+        String key="confirm:"+id;
+        attempts.reserve(key,5);
+        var account=store.lock(id).filter(a->a.status().equals("ACTIVE")).orElseThrow(IdentityService::denied);
         if (!passwords.matches(password,account.passwordHash()))
             throw new ResponseStatusException(FORBIDDEN,"Current password is incorrect.");
+        attempts.clear(key);
     }
 
     public void changeEmail(UUID id, String current, String email) {
         delivery.requireConfigured();
         confirm(id,current);
+        attempts.reserve("email:"+id,3);
         if (store.byEmail(normalize(email)).isEmpty()) send(id,"email",normalize(email));
     }
 

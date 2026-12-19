@@ -34,7 +34,7 @@ Spring Boot 3.5 and Springdoc 2.8 run together under Java 21 with JUnit 5. Local
 
 [API contract](docs/IDENTITY.md) · [Controls](SECURITY.md)
 
-React Hook Form submits authentication requests through the account service. Protected profile loads renew the cookie session when needed. Web Locks serialize refresh requests across supporting browser tabs. The client checks the renewed subject before retrying an update. Authorization stays on the server.
+React Hook Form submits authentication requests through the account service. Protected profile loads renew the cookie session when needed. Web Locks serialize refresh requests across supporting browser tabs. The client requires both the original subject and session ID before retrying an update. Authorization stays on the server.
 
 Spring Security validates JWTs and session state before the controller. IdentityService locks the user row for token consumption, rotation and credential changes. The transaction commits replay revocation before the controller returns 401. ProfileService validates links and re-encodes a small cropped avatar. The identity repositories use parameterized Spring JdbcClient for PostgreSQL row locks, returning clauses and explicit owner filters. Spring Data JPA and Hibernate remain configured for later domain models. No ORM validation is claimed for these JDBC tables.
 
@@ -80,3 +80,9 @@ LocalChatModel implements Spring AI ChatModel against a fixed loopback server. T
 [Discovery contracts and ranking](docs/DISCOVERY.md) cover the Jobicy refresh, imports, recommendations and the public profile boundary. A database reservation commits before the single anonymous provider request. A successful batch replaces the active shared slice in one short transaction. Owner-specific imports and bookmarks join the shared listings inside JobRepository. The current bounded set (50 shared, 100 private and at most 100 bookmarks per owner) is filtered and ranked in Java, then paged. Revisit this approach before raising the limits. A user lock serializes conversion through ApplicationService so the application and its initial stage are saved together with the bookmark link. No outbound application action exists.
 
 PublicCardController returns an explicit projection from opt-in community data. Signed-in discussions use a single self-referencing table for public cards, posts and immediate replies. The service checks the parent kind and visibility. Moderation locks the subject and records the decision and audit entry together. The admin overview uses aggregate queries. Notification reconciliation includes recommendations and member activity without contacting Jobicy or the model. The dashboard shows up to three ranked jobs. AI explanations are a separate, user-initiated action.
+
+## M8 · Security boundaries
+
+Spring Security authorizes routes and checks the administrator role again at the service boundary. Requests derive the owner from the authenticated principal. Repository predicates and composite foreign keys protect private links. V9 binds bookmarks to the listing audience and discussion interactions to posts. WorkspaceExport selects a fixed set of columns per table. A schema addition requires an explicit decision before it can appear in exports.
+
+The SPA rejects nonlocal API paths and keeps a generation counter for in-flight work. Session changes invalidate old responses. Supporting tabs exchange a single change signal over BroadcastChannel. The browser checks session continuity for retries while the API validates each signed request and current session. See [the review](docs/ISOLATION.md) for the test matrix and deployment limits.

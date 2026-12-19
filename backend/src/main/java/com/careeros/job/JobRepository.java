@@ -53,8 +53,8 @@ class JobRepository {
 
     void save(UUID user,UUID id,boolean on) {
         if (on) db.sql("""
-            insert into saved_jobs(user_id,job_id)
-            select ?,id from job_listings where id=? and (user_id=? or user_id is null)
+            insert into saved_jobs(user_id,job_id,shared)
+            select ?,id,user_id is null from job_listings where id=? and (user_id=? or user_id is null)
             on conflict do nothing
             """).params(user,id,user).update();
         else db.sql("delete from saved_jobs where user_id=? and job_id=?").params(user,id).update();

@@ -34,6 +34,7 @@ test('candidate manages the complete workspace in Edge', async ({page})=>{
   const errors=[]
   page.on('pageerror',e=>errors.push(e.name))
   page.on('console',message=>{
+    if(message.type()==='error' && /content security policy/i.test(message.text())) errors.push('CSP violation')
     if(message.type()==='error' && message.text().includes('same key')) errors.push('Duplicate React key')
   })
   const email=randomUUID()+'@example.invalid'

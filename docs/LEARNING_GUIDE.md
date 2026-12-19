@@ -53,3 +53,11 @@ Follow Auth.jsx → services/account.js → SecurityConfig → AuthController �
 3. Track the same saved job twice. Follow the user lock through ApplicationService, stage history and saved_jobs. Verify that no request reaches the employer.
 4. Compare the fields returned by /me and the anonymous public card endpoint. Unpublish, then inspect a previous discussion. Trace hiding, deletion and the owner-only Mine view.
 5. Inspect NetworkIT for role denial, moderation decisions, session revocation and notification preferences. Follow the Edge reviewer test from report submission to the audit record. Identify the synthetic fixture and explain why it is unavailable outside smoke.
+
+## M8 · Trace an ownership decision
+
+1. Read [the isolation matrix](ISOLATION.md). Follow a private bookmark from SecurityConfig through JobRepository to the two generated audience columns in V9. Which check stops an invalid write if the service is bypassed?
+2. Open IsolationIT. Compare a member and an administrator reading the same foreign résumé. Trace why the admin reports route succeeds while the résumé stays private.
+3. Compare the browser's session comparison with AccessTokens and the session lookup. Why does the browser also check the session ID if both tokens identify the same user?
+4. Trace the changed PDF test in CoreIT and the deleted conversation test in PgvectorCheck. Locate the point before model usage is reserved.
+5. Read WorkspaceExport before adding a field. Decide who needs the field and add a regression test for both included and excluded data.

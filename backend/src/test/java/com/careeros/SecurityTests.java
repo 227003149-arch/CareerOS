@@ -25,6 +25,21 @@ class SecurityTests {
 
     @Test
     void refusesWritesWithoutCsrfToken() throws Exception {
-        mvc.perform(post("/actuator/health")).andExpect(status().isForbidden());
+        for (String path : new String[]{"/actuator/health","/api/v1/auth/refresh","/api/v1/auth/logout","/api/v1/auth/login"})
+            mvc.perform(post(path)).andExpect(status().isForbidden());
+    }
+
+    @Test
+    void rejectsCrossOriginAndAnonymousAccessWithoutPrivateResponseData() throws Exception {
+        mvc.perform(get("/api/v1/me/export").header("Origin","https://example.invalid"))
+            .andExpect(status().isUnauthorized()).andExpect(content().string(""))
+            .andExpect(header().doesNotExist("Access-Control-Allow-Origin"))
+            .andExpect(header().string("Cache-Control","no-store"))
+            .andExpect(header().string("Referrer-Policy","no-referrer"))
+            .andExpect(header().string("Cross-Origin-Resource-Policy","same-origin"))
+            .andExpect(header().string("Content-Security-Policy",org.hamcrest.Matchers.containsString("frame-ancestors 'none'")));
+        mvc.perform(options("/api/v1/me").header("Origin","https://example.invalid")
+            .header("Access-Control-Request-Method","PUT"))
+            .andExpect(status().is4xxClientError()).andExpect(header().doesNotExist("Access-Control-Allow-Origin"));
     }
 }

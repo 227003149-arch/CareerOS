@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.8.0 · 2026-12-19
+
+- Enforced session continuity on browser retries and closed other open workspaces on account changes in supporting browsers.
+- Added account throttles, API and browser security headers, safe error references, production profile checks and service-level administrator authorization.
+- Restricted personal export fields and added Flyway V9 constraints for bookmarks, comments and likes.
+- Added cross-module regression tests for signed sessions, suspensions, document integrity, consent withdrawal and schema upgrades.
+
 ## 0.7.0 · 2026-12-19
 
 - Added anonymous Jobicy discovery, private manual imports, local filtering, explained profile matching, bookmarks and conversion to saved applications.

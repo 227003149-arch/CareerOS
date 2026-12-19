@@ -24,6 +24,12 @@ All paths below are relative to /api/v1. Send JSON. GET /auth/csrf establishes t
 | POST /me/email | email, password. Verify the new address separately. |
 | POST /me/password | current, password |
 | DELETE /me | current |
-| GET /admin/access | ADMIN authorization probe only. No admin dashboard or role promotion API. |
+| GET /admin/access | ADMIN authorization probe. See [administration](DISCOVERY.md) for the dashboard. There is no role promotion API. |
 
 Validation returns 400 with fieldErrors where applicable. Invalid authentication returns 401. Policy and CSRF failures use 403. Conflicts use 409. Oversize and throttled requests use 413 and 429. No user-provided role or owner fields are accepted. Local Swagger lists the endpoint schemas.
+
+## Account limits and session changes
+
+In addition to source address limits, a single process allows five failed or pending login attempts per lowercased email digest in 60 seconds. A separate five-attempt window protects current-password checks per user. A successful check clears the corresponding count. Verification requests including registration and resend share a limit of three per address per minute. Password recovery has its own three-request limit. Email changes use three requests per account. The bounded in-memory counters reset on restart. Wait a minute after a 429.
+
+On renewal the client checks both subject and session ID before retrying. Sign-in, sign-out, password reset or change, email confirmation and account deletion signal other open workspaces to close in browsers with BroadcastChannel. The signal contains no identity or token. Sign-out ends the current session. Use credential changes to end all sessions.

@@ -3,7 +3,7 @@ import { NavLink, Link, Outlet, useLocation, useNavigate } from 'react-router-do
 import { Search, Users, ShieldCheck, Sparkles, LayoutDashboard, BriefcaseBusiness, CalendarDays, BookOpen, Files, Target, Bell, Settings, PanelLeft, X, ChevronDown } from 'lucide-react'
 import { Brand, Theme, Load } from '../components/UI'
 import { Workspace, useData } from '../context/Workspace'
-import { submit, forget, describe } from '../services/account'
+import { submit, forget, describe, watchSession } from '../services/account'
 
 const links = [
   ['dashboard','Dashboard',LayoutDashboard],['applications','Applications',BriefcaseBusiness],
@@ -34,6 +34,7 @@ export default function Shell() {
   const menu = useRef()
   const navigate = useNavigate()
   const { pathname } = useLocation()
+  useEffect(()=>watchSession(()=>navigate('/login',{replace:true})),[navigate])
   useEffect(()=>{
     if (!notice) return
     const timer=setTimeout(()=>tell(''),3500)

@@ -42,6 +42,23 @@ class ApiErrors {
         return ProblemDetail.forStatusAndDetail(HttpStatus.PAYLOAD_TOO_LARGE,"PDF exceeds 2 MiB.");
     }
 
+    @ExceptionHandler(org.springframework.security.access.AccessDeniedException.class)
+    ProblemDetail denied() {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN,"Access denied.");
+    }
+
+    @ExceptionHandler(Exception.class)
+    ProblemDetail unexpected(Exception e) {
+        if (e instanceof org.springframework.web.ErrorResponse error && error.getStatusCode().is4xxClientError())
+            return ProblemDetail.forStatusAndDetail(error.getStatusCode(),"Request rejected.");
+        UUID reference=UUID.randomUUID();
+        org.slf4j.LoggerFactory.getLogger(ApiErrors.class).error("Request failed. Reference {} type {}",
+            reference,e.getClass().getSimpleName());
+        var detail=ProblemDetail.forStatusAndDetail(HttpStatus.INTERNAL_SERVER_ERROR,"Request failed. Try again later.");
+        detail.setProperty("reference",reference);
+        return detail;
+    }
+
     @ExceptionHandler(DataIntegrityViolationException.class)
     ProblemDetail conflict() {
         return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT,"This change is unavailable.");

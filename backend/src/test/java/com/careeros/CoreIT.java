@@ -247,6 +247,20 @@ class CoreIT {
         assertThat(read(RESUMES+"/usage").path("usedBytes").asInt()).isZero();
     }
 
+    @Test void changedDocumentBytesCannotReachDownloadsExtractionOrCoaching() throws Exception {
+        var id=call(owner,upload(samplePdf(0)),null,201).path("id").asText();
+        var path=RESUMES+"/"+id;
+        var link=call(owner,post(path+"/link"),null,200).path("url").asText();
+        allow(owner);
+        java.nio.file.Files.writeString(java.nio.file.Path.of(System.getenv("RESUME_DIRECTORY"),id+".pdf"),"changed fixture");
+        call(owner,get(link),null,503);
+        call(owner,get(path+"/text"),null,503);
+        call(owner,post(COACH+"analysis/REVIEW"),Map.of("resumeId",id),503);
+        assertThat(read(COACH+"REVIEW").path("totalElements").asInt()).isZero();
+        assertThat(read(API+"/ai/settings").path("requestsToday").asInt()).isZero();
+        call(owner,delete(path),null,204);
+    }
+
     @Test void enforcesQuotaAndQueuesAccountCleanup() throws Exception {
         var large=samplePdf(1200000);
         assertThat(large.length).isGreaterThan(1100000);

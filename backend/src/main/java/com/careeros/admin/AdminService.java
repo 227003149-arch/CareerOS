@@ -9,6 +9,7 @@ import org.springframework.web.server.ResponseStatusException;
 import static org.springframework.http.HttpStatus.CONFLICT;
 
 @Service
+@org.springframework.security.access.prepost.PreAuthorize("hasRole('ADMIN')")
 @Transactional
 class AdminService {
     record Overview(long accounts,long applications,long posts,long attempts,long storageBytes,long pendingReports,

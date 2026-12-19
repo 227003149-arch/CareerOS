@@ -1,6 +1,6 @@
 # Acceptance criteria
 
-[Product specification](../REQUIREMENTS.md) lists every field, status and page. The following checks define release gates. Each workflow requires a happy path and a failure test. The local build includes M1 through M7. [Core API contracts](CORE_API.md) describe the tested backend. M4 covers the corresponding user interface. Real mailbox delivery awaits provider approval.
+[Product specification](../REQUIREMENTS.md) lists every field, status and page. The following checks define release gates. Each workflow requires a happy path and a failure test. The local build includes M1 through M8. [Core API contracts](CORE_API.md) describe the tested backend. M4 covers the corresponding user interface. Real mailbox delivery awaits provider approval.
 
 | Scope | Observable result |
 | --- | --- |
@@ -15,4 +15,5 @@
 | M5 infrastructure | Deny unconsented work. Bound input, output, time, concurrent work and daily use. Confirm admission under concurrent requests, UTC rollover, consent invalidation, cross-user isolation, deletion, malformed model output and transient failure handling. Verify the native mode plus real PDF indexing and retrieval with Testcontainers and Edge. |
 | M6 AI features | Test consent denial, quota exhaustion, prompt injection, isolation, deletion and provider outage. Analyses cite supplied evidence. ATS estimates explain scoring. Interview feedback and roadmaps validate against schemas. Exercise all six screens with the offline model, verify cited replies, reject unverified quotes and stale edits, and test native V7 followed by optional V6. |
 | Discovery and community | Import a private HTTPS link with a pasted description. Verify anonymous feed caching, filters, attribution, unavailable bookmarks, matching reasons and idempotent conversion. Test community opt-in, unpublishing, duplicate rejection, replies, likes, alert preferences, abuse limits and reports. Verify private data and actions stay isolated, including for administrators. |
+| M8 isolation | Use signed sessions for two members and an administrator. Deny cross-owner reads and writes, prevent session replay after suspension, and keep private fields out of shared views. Reject invalid associations in PostgreSQL. Preserve valid V8 bookmarks. Stop changed document bytes before processing and verify that consent restoration cannot resurrect deleted chats. Confirm two-tab sign-out and a production build with restricted script sources. |
 | Release | Verify keyboard and responsive journeys, accessibility, error recovery, dependency checks, restore drill, migration integrity, deployment gates and ₹0 terms. No paid fallback. |
