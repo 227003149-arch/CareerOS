@@ -4,7 +4,7 @@ DECLARE
   second_user uuid;
   owned_application uuid;
 BEGIN
-  IF (SELECT count(*) FROM flyway_schema_history WHERE version IN ('1','2','3','4','5','7') AND success) <> 6 THEN
+  IF (SELECT count(*) FROM flyway_schema_history WHERE version IN ('1','2','3','4','5','7','8') AND success) <> 7 THEN
     RAISE EXCEPTION 'Migration missing';
   END IF;
   INSERT INTO users(email,password_hash) VALUES ('test@example.invalid','fixture') RETURNING id INTO first_user;

@@ -1,0 +1,44 @@
+.workspace .sidebar nav small,.drawer nav small {margin-top:20px;margin-bottom:7px}
+.workspace :is(.sidebar,.drawer) nav a {padding-block:10px}
+.network .section-links {margin-bottom:22px;gap:6px}
+.section-links>a,.section-links>button {border-radius:9px;padding:9px 13px;color:var(--muted);font-weight:600}
+.section-links :is(.active,button[aria-pressed=true]),.network .tag,.network .monogram {background:var(--soft);color:var(--accent)}
+.network-layout {display:grid;grid-template-columns:minmax(220px,280px) minmax(0,1fr);gap:22px;align-items:start}
+.network .group {gap:9px}
+.network .listing {gap:15px}
+.network .monogram {display:grid;place-items:center;width:44px;height:44px;border-radius:14px;font-size:21px;font-weight:700}
+.network .signals {display:flex;flex-wrap:wrap;gap:7px}
+.network .tag,.network .signals span {font-size:13px;font-weight:600;border-radius:8px;padding:5px 9px}
+.network .signals span {border:1px solid var(--edge);color:var(--muted)}
+.network .note {padding:18px;border-radius:14px;background:var(--soft)}
+.network .note p {margin:7px 0}
+.network .listing footer,.network .replies {border-top:1px solid var(--edge);padding-top:15px}
+.network .job-details {max-height:55vh;overflow:auto}
+.prose-text {white-space:pre-wrap;overflow-wrap:anywhere}
+.network .guidelines {align-self:start}
+.network .check {display:flex}
+.network .replies .paper {background:var(--bg);padding:15px}
+.network .admin-stats {display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(145px,1fr))}
+.profile-preview {margin:8vh auto;max-width:600px;padding:20px}
+.profile-preview article {margin:24px auto}
+.network .stack,.network .paper,.network .group,.network .row {min-width:0}
+.network .stack {grid-template-columns:minmax(0,1fr)}
+.network .mobile-filters {display:none}
+@media(max-width:760px) {
+  .network .mobile-filters {display:flex;width:100%;margin-bottom:18px}
+  #job-filters:not(.expanded) {display:none}
+  .network-layout {grid-template-columns:minmax(0,1fr)}
+  .network-layout aside {gap:12px}
+  .network-layout form {grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px}
+  .network-layout form :is(.row,label:first-of-type,button.btn) {grid-column:1/-1}
+  .network .tabs {flex-wrap:wrap}
+  .network article .group {gap:7px}
+}
+
+.network .line>.group {flex:none}
+.network .line>.group button {max-width:none;white-space:nowrap}
+.network .line>div:first-child {min-width:0}
+.workspace .toast {pointer-events:none}
+@media(max-width:760px) {
+  .workspace .toast {top:9px;bottom:auto;max-width:95vw;width:max-content;padding:11px 16px}
+}

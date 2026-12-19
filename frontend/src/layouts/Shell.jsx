@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { NavLink, Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { Sparkles, LayoutDashboard, BriefcaseBusiness, CalendarDays, BookOpen, Files, Target, Bell, Settings, PanelLeft, X, ChevronDown } from 'lucide-react'
+import { Search, Users, ShieldCheck, Sparkles, LayoutDashboard, BriefcaseBusiness, CalendarDays, BookOpen, Files, Target, Bell, Settings, PanelLeft, X, ChevronDown } from 'lucide-react'
 import { Brand, Theme, Load } from '../components/UI'
 import { Workspace, useData } from '../context/Workspace'
 import { submit, forget, describe } from '../services/account'
@@ -9,15 +9,18 @@ const links = [
   ['dashboard','Dashboard',LayoutDashboard],['applications','Applications',BriefcaseBusiness],
   ['interviews','Interviews',CalendarDays],['resumes','Résumés',Files],
   ['skills','Skills',BookOpen],['goals','Goals',Target],['coach','Career coach',Sparkles],
+  ['jobs','Job discovery',Search],['community','Community',Users],
   ['notifications','Notifications',Bell],['settings','Settings',Settings],
 ]
 
-function Navigation({close}) {
+function Navigation({close,role}) {
   return <><div className="row"><Brand/>{close && <button className="icon" aria-label="Close menu" onClick={close}><X/></button>}</div>
     <nav aria-label="Workspace">{links.map(([path,text,Icon],i)=><div key={path}>
-      {[0,4,7].includes(i) && <small>{i===0?'Workspace':i===4?'Growth':'Account'}</small>}
+      {[0,4,7,9].includes(i) && <small>{i===0?'Workspace':i===4?'Growth':i===7?'Explore':'Account'}</small>}
       <NavLink to={'/'+path} onClick={close}><Icon/>{text}</NavLink>
-    </div>)}</nav>
+    </div>)}
+      {role==='ADMIN' && <NavLink to="/admin"><ShieldCheck/>Administration</NavLink>}
+    </nav>
     <Link className="foot-link" to="/status">System status</Link>
   </>
 }
@@ -49,8 +52,8 @@ export default function Shell() {
   return <Load query={current}>{user=>
     <Workspace.Provider value={{user:profile?{...user,profile}:user,refresh,version,updateProfile:rename}}>
       <div className="workspace">
-        <aside className="sidebar"><Navigation/></aside>
-        <dialog className="drawer" ref={mobile} aria-label="Navigation"><Navigation close={()=>mobile.current.close()}/></dialog>
+        <aside className="sidebar"><Navigation role={user.role}/></aside>
+        <dialog className="drawer" ref={mobile} aria-label="Navigation"><Navigation role={user.role} close={()=>mobile.current.close()}/></dialog>
         <div className="content">
           <header className="topbar">
             <button className="icon mobile-nav" aria-label="Open menu" onClick={()=>mobile.current.showModal()}><PanelLeft/></button>

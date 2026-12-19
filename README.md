@@ -1,6 +1,6 @@
 # CareerOS
 
-A career workspace for job seekers. Milestone 1 provides the working connection from a React status page to a Spring Boot API backed by PostgreSQL. The status button checks the real service. Milestone 2 adds local registration, verification, session management, password recovery and private profiles. Milestone 3 adds the [core REST API](docs/CORE_API.md) for applications, interviews, skills, goals, private résumés, dashboard metrics and in-app notifications. Milestone 4 connects these records to a responsive workspace with light and dark themes. Milestone 5 adds opt-in local résumé search, consent and usage budgets. Milestone 6 adds a [private career coach](docs/COACH.md) with six workflows and optional offline generation. See [the roadmap](ROADMAP.md) for remaining modules.
+A career workspace for job seekers. Milestone 1 provides the working connection from a React status page to a Spring Boot API backed by PostgreSQL. The status button checks the real service. Milestone 2 adds local registration, verification, session management, password recovery and private profiles. Milestone 3 adds the [core REST API](docs/CORE_API.md) for applications, interviews, skills, goals, private résumés, dashboard metrics and in-app notifications. Milestone 4 connects these records to a responsive workspace with light and dark themes. Milestone 5 adds opt-in local résumé search, consent and usage budgets. Milestone 6 adds a [private career coach](docs/COACH.md) with six workflows and optional offline generation. Milestone 7 adds [job discovery, matching, community and moderation](docs/DISCOVERY.md). See [the roadmap](ROADMAP.md) for remaining modules.
 
 ## Try an account
 
@@ -15,6 +15,9 @@ Open [the landing page](http://127.0.0.1:5173/) or [system status](http://127.0.
 3. Use **Interviews → Calendar** to edit a session in your browser’s time zone. Settings controls the time zone for deadline reminders and dashboard activity.
 4. Record a skill and a goal. Check off a milestone and revisit the dashboard. Open **Notifications** to see current reminders and **Settings** to change categories.
 5. Use the account menu for profile, export and sign-out. The public feedback form saves a text file on your device. It has no external destination.
+
+6. Open **Job discovery** to import a job privately or request a shared batch from Jobicy. Open **Recommended** to see matching terms. Save and track a listing to create a SAVED application. No application is submitted.
+7. Open **Community** to discuss career questions, report inappropriate content or manage an optional public profile. Choose alerts under **Settings**. Only existing ADMIN accounts see **Administration**.
 
 ## Local AI infrastructure
 
@@ -56,4 +59,4 @@ In another terminal run `cd frontend`, then `npm run dev`. Visit [the workspace]
 
 ## Delivery boundaries
 
-Local native execution is supported. Container builds and Compose with pgvector on host port 5433 are planned for M10. No Dockerfiles, workflows, public URLs, license or external integrations yet. Before deployment, verify provider terms and approval, provision TLS and secrets, route the SPA and API through a trusted origin, run migrations and gated CI, then check health and ownership in staging. See [architecture](ARCHITECTURE.md), [security](SECURITY.md) and [verification history](REPORT.md).
+Local native execution is supported. Container builds and Compose with pgvector on host port 5433 are planned for M10. No Dockerfiles, workflows, deployment URL or project license yet. Jobicy is the only external job provider. Before deployment, verify provider terms and approval, provision TLS and secrets, route the SPA and API through a trusted origin, run migrations and gated CI, then check health and ownership in staging. See [architecture](ARCHITECTURE.md), [security](SECURITY.md) and [verification history](REPORT.md).

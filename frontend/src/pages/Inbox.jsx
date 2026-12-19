@@ -19,7 +19,9 @@ export function Inbox() {
       {error && <p role="alert">{error}</p>}
       {results.items.map(n=><div className="line" key={n.id}>
         <div><small>{label(n.category)} · {date(n.createdAt,true)}</small>
-          <p className={!n.readAt?'font-bold':''}>{n.message}</p></div>
+          <p className={!n.readAt?'font-bold':''}>{n.message}</p>
+          {n.category==='RECOMMENDATION' && <Link to="/recommendations">View matches</Link>}
+          {n.category==='COMMUNITY' && <Link to="/community">View community</Link>}</div>
         <button disabled={busy} onClick={()=>run(()=>account('/notifications/'+n.id,{read:!n.readAt},'patch'),'Notification updated.')}>
           {n.readAt?'Mark unread':'Mark read'}</button>
       </div>)}
@@ -32,7 +34,7 @@ export function Inbox() {
 export function Settings() {
   const query=useData('/notifications/preferences')
   const {run,busy,error}=useAction()
-  const options={interviews:'Upcoming interviews',applications:'Application deadlines',goals:'Goal deadlines',learning:'Learning milestones',accountEvents:'Account activity'}
+  const options={interviews:'Upcoming interviews',applications:'Application deadlines',goals:'Goal deadlines',learning:'Learning milestones',accountEvents:'Account activity',recommendations:'Job recommendations',community:'Community likes and replies'}
   function save(event) {
     event.preventDefault()
     const data=new FormData(event.currentTarget)
@@ -58,6 +60,7 @@ export function Settings() {
         <section className="paper stack"><h2>Appearance &amp; privacy</h2>
           <div className="row">Dark mode <Theme/></div>
           <Link to="/profile">Profile, password &amp; export</Link>
+          <Link to="/community?view=Profile">Manage public profile</Link>
           <Link to="/privacy">Privacy notice</Link>
           <p>Only you can access your workspace through the app. External AI and email delivery are disabled.</p>
         </section>

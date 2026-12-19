@@ -12,7 +12,7 @@ import static com.careeros.common.Workspace.*;
 
 @Service
 @Transactional(readOnly = true)
-class ApplicationService {
+public class ApplicationService {
     record ApplicationInput(@NotBlank @Size(max=160) String company, @NotBlank @Size(max=180) String jobTitle,
                  @Size(max=20000) String description, @Size(max=2048) String jobUrl,
                  @Size(max=160) String location, @Size(max=60) String employmentType,
@@ -84,6 +84,12 @@ class ApplicationService {
         a.notes = data.notes();
         a.resumeId = data.resumeId();
         return persist(a,data.status());
+    }
+
+    @Transactional
+    public UUID track(UUID user,String company,String title,String description,String url,String location,String source) {
+        return save(user,null,new ApplicationInput(company,title,description,url,location,null,null,null,null,
+            source,Stage.SAVED,null,null)).id();
     }
 
     @Transactional

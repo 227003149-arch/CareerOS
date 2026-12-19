@@ -47,7 +47,7 @@ One UTF-8 byte reserves one unit for model input. Structured generation also res
 
 ## Boundaries
 
-Generation is off by default. The [M6 guide](COACH.md) describes the opt-in offline runtime and coaching API. A mocked Spring AI ChatModel tests the internal JSON response contract. The application ships no external model starter, provider credentials, tool calls or generic prompt endpoint. Review free terms, quotas, privacy, tokenizer and transport controls before any provider work. External processing requires separate explicit authorization and a new purpose-specific user consent flow.
+Generation is off by default. M7 reuses the opt-in runtime for user-requested explanations of [deterministic job matches](DISCOVERY.md). The [M6 guide](COACH.md) describes the opt-in offline runtime and coaching API. A mocked Spring AI ChatModel tests the internal JSON response contract. The application ships no external model starter, provider credentials, tool calls or generic prompt endpoint. Review free terms, quotas, privacy, tokenizer and transport controls before any provider work. External processing requires separate explicit authorization and a new purpose-specific user consent flow.
 
 Use synthetic data only. Filtering common contacts, credential patterns and instructions is incomplete. Private text can remain in the local index. PDF extraction and database processing are outside the model deadline. See [security notes](../SECURITY.md).
 

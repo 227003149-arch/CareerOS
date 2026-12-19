@@ -1,6 +1,6 @@
 # PostgreSQL design
 
-M2 adds user_profiles, sessions, refresh_tokens and action_tokens to users and Flyway history. [V2](../backend/src/main/resources/db/migration/V2__identity.sql) defines the implemented constraints. Profiles share the user primary key. Each session is a refresh family. Its child tokens use digests as keys. Action codes are replaced per user and purpose and deleted on use. [V1](../backend/src/main/resources/db/migration/V1__create_users.sql) is authoritative. [V3](../backend/src/main/resources/db/migration/V3__career_workspace.sql) adds tracking, interviews, skill links and roles, goal milestones, résumé versions, deletion queue, inbox and preferences. [V4](../backend/src/main/resources/db/migration/V4__workspace_views.sql) defines the read views for deadlines and recent activity. [V5](../backend/src/main/resources/db/migration/V5__ai_controls.sql) adds local consent grants and attempt history. [V6](../backend/src/main/resources/db/vector/V6__resume_vectors.sql) adds the extension and 512-dimensional résumé passages for the vector profile. [V7](../backend/src/main/resources/db/migration/V7__private_coaching.sql) adds owner-scoped coaching history to both profiles. Jobs, community and moderation remain planned. Use timestamptz for instants, date for calendar deadlines and an IANA zone for scheduled local events. Fields are required except where marked optional. Index all referencing keys.
+M2 adds user_profiles, sessions, refresh_tokens and action_tokens to users and Flyway history. [V2](../backend/src/main/resources/db/migration/V2__identity.sql) defines the implemented constraints. Profiles share the user primary key. Each session is a refresh family. Its child tokens use digests as keys. Action codes are replaced per user and purpose and deleted on use. [V1](../backend/src/main/resources/db/migration/V1__create_users.sql) is authoritative. [V3](../backend/src/main/resources/db/migration/V3__career_workspace.sql) adds tracking, interviews, skill links and roles, goal milestones, résumé versions, deletion queue, inbox and preferences. [V4](../backend/src/main/resources/db/migration/V4__workspace_views.sql) defines the read views for deadlines and recent activity. [V5](../backend/src/main/resources/db/migration/V5__ai_controls.sql) adds local consent grants and attempt history. [V6](../backend/src/main/resources/db/vector/V6__resume_vectors.sql) adds the extension and 512-dimensional résumé passages for the vector profile. [V7](../backend/src/main/resources/db/migration/V7__private_coaching.sql) adds owner-scoped coaching history to both profiles. [V8](../backend/src/main/resources/db/migration/V8__discovery_and_community.sql) adds discovery, community, moderation and notification preferences. Use timestamptz for instants, date for calendar deadlines and an IANA zone for scheduled local events. Fields are required except where marked optional. Index all referencing keys.
 
 ```mermaid
 erDiagram
@@ -34,9 +34,12 @@ erDiagram
   USERS ||--o{ AI_USAGE : consumes
   USERS ||--o{ NOTIFICATIONS : receives
   USERS ||--o| NOTIFICATION_PREFERENCES : selects
-  USERS ||--o{ COMMUNITY_POSTS : publishes
-  COMMUNITY_POSTS ||--o{ COMMUNITY_COMMENTS : receives
-  COMMUNITY_POSTS ||--o{ COMMUNITY_LIKES : receives
+  USERS |o--o{ JOB_LISTINGS : imports
+  JOB_APPLICATIONS |o--o| SAVED_JOBS : tracks
+  USERS ||--o{ COMMUNITY_CONTENT : publishes
+  COMMUNITY_CONTENT |o--o{ COMMUNITY_CONTENT : receives
+  COMMUNITY_CONTENT ||--o{ COMMUNITY_LIKES : receives
+  COMMUNITY_CONTENT ||--o{ CONTENT_REPORTS : concerns
   USERS ||--o{ CONTENT_REPORTS : submits
   USERS |o--o{ AUDIT_LOGS : acts
 ```
@@ -52,7 +55,7 @@ erDiagram
 | Jobs | Listings keyed by source and external ID, private imports scoped to owner. saved_jobs unique per owner/listing. Keep application snapshot when a listing expires. |
 | AI | Analysis references resume version, model, method and validated output. Questions/messages unique per session and sequence. Explicit owner-scoped source links, version, model, chunk ordinal and vector. The composite primary key orders passages by owner, version, model and ordinal. Deleting either grant or source cascades to its passages. Each attempt has its own UUID. An owner and time index supports UTC day and rolling minute checks. Usage survives revocation and cascades on account deletion. |
 | Messaging | One preference row per owner with an IANA zone and one switch per in-app category. Deduplicate notifications by owner and event key. Index unread by user and creation time. |
-| Community | Author FKs on posts and comments. Likes unique per user/post. Reports require exactly one post or comment FK, reporter and moderation state. Audit records retain action, timestamp and pseudonymous target with nullable actor. |
+| Community | Author FKs on posts and comments. Likes unique per user/post. Reports require one content FK (profile, post or comment), reporter and moderation state. Audit records retain action, timestamp and pseudonymous target with nullable actor. |
 
 Cascade disposable children such as tokens and chunks. Restrict cross-feature deletion until references are safely detached. Deleting an account cascades to workspace rows. The deletion trigger queues every removed PDF key in the same transaction. An idempotent local worker removes the physical file after commit and retries on later ticks. No access is possible through the API once metadata is deleted. Never cascade from a shared listing to application history. Validate deletion, pagination and cross-user isolation with real PostgreSQL fixtures per module.
 
@@ -60,4 +63,10 @@ Cascade disposable children such as tokens and chunks. Restrict cross-feature de
 
 V7 creates coaching_records. Each JSONB snapshot carries a kind, a title, a revision and an update time. The grant and optional document references include user_id and cascade on deletion. The history index orders by user, kind, descending time and id. Updates use an expected revision. Workspace retrieval uses a transaction-scoped temporary table with ON COMMIT DROP. Only the selected résumé has a persistent vector index.
 
-The native migration sequence is V1–V5 and V7. The vector profile includes both migration directories and permits out-of-order execution to apply optional V6 after native V7. Review pending migrations before enabling this profile. Keep it enabled once V6 is applied. Never modify Flyway history to switch modes.
+The native migration sequence is V1–V5, V7 and V8. The vector profile includes both migration directories and permits out-of-order execution to apply optional V6 after native V7. Review pending migrations before enabling this profile. Keep it enabled once V6 is applied. Never modify Flyway history to switch modes.
+
+## V8 · Discovery, community and administration
+
+A job_listings row is either a shared provider record with a unique provider ID or a private import with an owner and unique per-owner URL. job_feed has one refresh reservation row. saved_jobs links an owner to a listing and optionally to an application through a composite owner key. Deleting the application clears the link. Removing an import deletes the bookmark. Tracked application snapshots remain independent.
+
+community_content has one kind per record. A profile carries a unique alias and one profile is permitted per owner. A comment references its parent post. community_likes and content_reports enforce one like and one report per user and target. community_limit retains one admission counter per user. Removing an account cascades to owned records. Moderation audit entries retain pseudonymous target IDs and a nullable actor reference. V8 expands the allowed notification categories and adds per-user recommendations and community booleans. Fresh native databases apply V1–V5, V7 and V8. A separate upgrade test enables optional V6 afterwards.

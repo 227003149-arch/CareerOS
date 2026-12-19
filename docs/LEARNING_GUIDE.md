@@ -45,3 +45,11 @@ Follow Auth.jsx → services/account.js → SecurityConfig → AuthController �
 3. Follow an interview answer through Practice.answer. Replay the same revision and check the 409 response. Compare with the roadmap update transaction.
 4. Follow a question from Spring AI embeddings into CareerRetrieval. Change a skill and ask again. Compare the new evidence with the prior saved turn. Inspect the unsupported-claim test in CoachingTests and trace the validation after generation.
 5. Review PgvectorCheck and the Edge flow in workspace.spec.js. Check both migration histories, isolated accounts, consent revocation, saved progress and mobile layout.
+
+## M7 · Trace recommendations and trust boundaries
+
+1. Follow a manual job import from Jobs.jsx to JobService. Compare it with a shared batch from Jobicy. Locate the owner filter, one-hour reservation, timeout, attribution and availability checks.
+2. Recalculate a recommendation using the [ranking table](DISCOVERY.md). Check that Java does not match JavaScript and two skill matches together still earn 35. Compare the dashboard list and the higher threshold for alerts.
+3. Track the same saved job twice. Follow the user lock through ApplicationService, stage history and saved_jobs. Verify that no request reaches the employer.
+4. Compare the fields returned by /me and the anonymous public card endpoint. Unpublish, then inspect a previous discussion. Trace hiding, deletion and the owner-only Mine view.
+5. Inspect NetworkIT for role denial, moderation decisions, session revocation and notification preferences. Follow the Edge reviewer test from report submission to the audit record. Identify the synthetic fixture and explain why it is unavailable outside smoke.

@@ -2,6 +2,10 @@
 
 Acceptance tests and delivery boundaries are in docs/ACCEPTANCE.md. This specification covers both releases. See ROADMAP.md for current delivery status.
 
+### Local M7 scope
+
+Implement sections 8.7–8.9 and the in-app and administrative parts of 7.10–7.12. Use the approved anonymous Jobicy feed with attribution, private manual imports, deterministic ranking and optional consent-gated offline advice. Keep public aliases separate from private accounts. Include reporting, moderation, administrative audit logs and session revocation. Email and direct paid job links remain outside the authorized integrations. See [the guide](docs/DISCOVERY.md).
+
 ### Local M6 scope
 
 Implement sections 8.1 through 8.6 with the protections in 8.10. Use the approved project-local CPU model and the M5 consent boundary. Keep scores reproducible, show source material, isolate history by owner and let people remove it. Verify both native and vector profiles, the live offline model and failure handling. See [the implementation guide](docs/COACH.md) for practical limits.

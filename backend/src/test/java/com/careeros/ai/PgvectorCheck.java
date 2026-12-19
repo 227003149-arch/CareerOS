@@ -46,8 +46,8 @@ class PgvectorCheck {
     @Autowired JdbcTemplate db;
 
     @Test void vectorCanBeEnabledAfterNativeCoachingMigration() {
-        assertThat(db.queryForList("select version from flyway_schema_history where success and version in ('6','7') order by installed_rank",
-            String.class)).containsExactly("7","6");
+        assertThat(db.queryForList("select version from flyway_schema_history where success and version in ('6','7','8') order by installed_rank",
+            String.class)).containsExactly("7","8","6");
     }
 
     @org.springframework.boot.test.web.server.LocalServerPort int port;

@@ -40,11 +40,12 @@ public class SecurityConfig {
                     "/api/v1/auth/refresh","/api/v1/auth/logout","/api/v1/auth/verify",
                     "/api/v1/auth/resend","/api/v1/auth/forgot","/api/v1/auth/reset",
                     "/api/v1/auth/confirm-email").permitAll();
-                auth.requestMatchers("/api/v1/admin/access").hasRole("ADMIN");
+                auth.requestMatchers(HttpMethod.GET,"/api/v1/public/profiles/*").permitAll();
+                auth.requestMatchers("/api/v1/admin/**").hasRole("ADMIN");
                 auth.requestMatchers("/api/v1/me","/api/v1/me/**",
                     "/api/v1/applications/**", "/api/v1/interviews/**", "/api/v1/skills/**",
                     "/api/v1/goals/**", "/api/v1/resumes/**", "/api/v1/dashboard",
-                    "/api/v1/notifications/**", "/api/v1/ai/**").hasAnyRole("USER","ADMIN");
+                    "/api/v1/jobs/**", "/api/v1/community/**", "/api/v1/notifications/**", "/api/v1/ai/**").hasAnyRole("USER","ADMIN");
                 if (docsEnabled) {
                     auth.requestMatchers(HttpMethod.GET, "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll();
                 }

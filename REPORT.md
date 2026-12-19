@@ -175,3 +175,33 @@ Implemented [the six coaching workflows](docs/COACH.md) in the existing Java 21 
 Use synthetic fixtures. The local model can give inaccurate advice. Scores and duration estimates are heuristics. The interview bank covers three questions per track, with a generated opening scenario and feedback. Retrieval uses word overlap, bounded recent records and an explicitly indexed résumé. Saved turns can retain earlier excerpts. Revocation removes coaching history and indexes. The workstation’s native PostgreSQL lacks pgvector. The verified vector run used a separate temporary database. Interactive chat needs a dedicated vector-capable database. No production environment was tested.
 
 M7 covers job discovery, matching, community, notifications and moderation. Any external provider, account or publication needs separate approval.
+
+# Milestone 7 · Jobs, community and administration
+
+19 December 2026 · CareerOS 0.7.0 · local checkpoint milestone-7
+
+[Feature and API guide](docs/DISCOVERY.md) · [Security notes](SECURITY.md)
+
+Implemented the approved anonymous Jobicy public feed and private manual imports, local search and matching, saved jobs, application conversion, optional offline AI explanations and in-app recommendations. Added opt-in public aliases and bios, posts, comments, likes, search, reporting, moderation, account state transitions, aggregate operational statistics and an audit log. Flyway V8 is additive to the existing profiles and expands notification categories. No real administrator was provisioned. No external account, commercial endpoint, credentialed provider, paid service, system change, email delivery, remote Git action or deployment was used.
+
+## Checks
+
+| Command or check | Result |
+| --- | --- |
+| `mvn.cmd -B -ntp -f backend/pom.xml "-Dtest=JobicyCheck" test` | One explicit anonymous public request parsed 50 Jobicy listings with source links. No job results were committed. All repeated regression runs use a mocked provider. |
+| `mvn.cmd -f backend/pom.xml test-compile`, `./scripts/smoke.ps1 -IntegrationOnly` | Compilation and all 20 native PostgreSQL integration tests passed. Includes anonymous projection, import isolation, attribution source validation in the parser suite, bookmarks, tracking, consent, duplicate reports, account throttling, role checks, hiding, session removal and notification reconciliation. |
+| `mvn.cmd -B -ntp -f backend/pom.xml clean verify` | All 22 unit and security tests passed including malformed, expired and off-domain feed records, provider retry delays, skill boundaries and group weights. |
+| `npm.cmd ci --offline --dry-run --no-fund --no-audit`, `npm.cmd ls --offline --depth=0` | Lockfile and installed tree checked offline. Reused existing dependencies. |
+| `npm.cmd run lint`, `npm.cmd test`, `npm.cmd run build` in frontend | Lint, all 59 tests and production build passed. Vitest reported 92.55% lines and 83.54% branches. |
+| `./scripts/smoke.ps1` | All 20 PostgreSQL integration tests and 9 real Edge journeys passed on the final native run. V1–V5, V7 and V8, SQL, health, authorization and OpenAPI checks passed. Used two local roles for posting, reporting, hiding content and reviewing the audit. A separate `npm.cmd run e2e -- reviewer.spec.js --output=../backend/target/reviewer-browser` passed after a style adjustment to keep review actions readable at 375, 768 and 1360 pixels. Lint and the production build passed again. |
+| `./scripts/local-model.ps1 -Verify` | Seven tests passed with PostgreSQL 18 and pgvector 0.8.2, including enabling V6 after V8, prior AI workflows and a real local job explanation in Edge. Counted the nested browser journey once. The complete regression comprised 118 checks plus the separate live public Jobicy check. |
+| Combined JaCoCo lines | 97.01% overall (1,717/1,770), jobs 92.22%, community 100%, administration 98.15%, notifications 100% and AI 97.14%. |
+| Inspection | Inspected desktop and mobile jobs, discussion and admin screens. Checked the staged file list and diff, whitespace, added lines for credentials or personal paths, and ignored runtime and test files. Confirmed native test shutdown, zero remaining test pgvector containers and zero llama-server processes. |
+
+## Findings and adjustments
+
+The initial 49-test frontend suite covered 75.85% of the expanded lines. Added ten workflow tests covering failures, ownership boundaries in the UI, public profile consent, filters, explanations, reporting and administrator actions. The first mobile inspection showed the results below the entire filter form. Added a collapsible mobile filter and feed panel. Kept discussions expanded after a reply. Updated the reviewer screenshot check to wait for both reports and live statistics. Added dashboard matches alongside inbox alerts.
+
+## Limitations and next steps
+
+Jobicy covers a recent remote-only batch. Direct commercial application links are excluded. A user can paste an official link privately. Availability can change between refreshes. The deterministic score measures wording overlap, offers no hiring guarantee and never submits an application. Explanations require local consent and the offline model. Community profiles are optional and moderation requires a reviewer. Alert refresh is on demand. External email remains unconfigured. Tests use synthetic records and disposable local databases. M8 is the security and cross-module isolation review.

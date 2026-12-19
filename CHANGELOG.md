@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.0 · 2026-12-19
+
+- Added anonymous Jobicy discovery, private manual imports, local filtering, explained profile matching, bookmarks and conversion to saved applications.
+- Added optional public profile cards, member discussions and replies, likes, reports, account controls, moderation and an audit history.
+- Added recommendation and community preferences, in-app notifications, Flyway V8 and PostgreSQL, React and Edge regression checks.
+
 ## 0.6.0 · 2026-12-18
 
 - Added six private coaching screens, résumé and job evidence, transparent estimates, scored interviews, editable roadmaps and cited career chat.

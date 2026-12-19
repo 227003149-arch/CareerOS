@@ -109,9 +109,9 @@ GET /notifications returns results and unread. Optional unreadOnly=true. PATCH /
 GET or PUT /notifications/preferences reads or replaces these settings.
 
 ```json
-{"timeZone":"UTC","interviews":true,"applications":true,"goals":true,"learning":true,"accountEvents":true}
+{"timeZone":"UTC","interviews":true,"applications":true,"goals":true,"learning":true,"accountEvents":true,"recommendations":true,"community":true}
 ```
 
-Opening the inbox or dashboard reconciles current reminders. The window is today through seven days ahead in the selected zone and the requested lead time for interviews. Learning completions appear while the skill is complete. Unchanged reminders retain their read state. Moved dates and times create a new reminder when due. Disabling a category removes its active reminders. Account events are historical and opting out affects future events. A missed window can pass while nobody opens the app. No email, background delivery guarantee or job recommendation feed exists.
+Opening the inbox or dashboard reconciles current reminders. The window is today through seven days ahead in the selected zone and the requested lead time for interviews. Learning completions appear while the skill is complete. Unchanged reminders retain their read state. Moved dates and times create a new reminder when due. Disabling a category removes its active reminders. Account events are historical and opting out affects future events. A missed window can pass while nobody opens the app. See [discovery and community](DISCOVERY.md) for job and discussion notifications. Email is unconfigured and background delivery is not guaranteed.
 
 GET /me/export includes a workspace object with the owner’s records keyed by SQL table name. Use the signed attachment flow separately for PDF bytes. Keep exports and URLs private.

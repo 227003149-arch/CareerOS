@@ -19,6 +19,7 @@ function Updates({title,rows}) {
 export default function Dashboard() {
   const {user}=useWorkspace()
   const query=useData('/dashboard')
+  const matches=useData('/jobs?view=MATCHES')
   return <Load query={query}>{d=><div className="stack">
     <header className="welcome row"><div><h1>Welcome, {user.profile.fullName.split(' ')[0]}</h1>
       <Link to="/notifications" className="group"><Bell/>{d.unreadNotifications} unread notifications</Link></div>
@@ -60,5 +61,13 @@ export default function Dashboard() {
       </section>
       <Updates title="Recent activity" rows={d.recentActivity}/><Updates title="Upcoming deadlines" rows={d.upcomingDeadlines}/>
     </div>
+    <section className="paper"><div className="row"><h2>Job recommendations</h2><Link to="/recommendations">View matches</Link></div>
+      <Load query={matches}>{({results})=>results.items.length?results.items.slice(0,3).map(({job,score,reasons})=>
+        <div className="line" key={job.id}>
+          <div><b>{job.title} · {job.company}</b><p>{reasons.join(' · ')}</p>
+            {!job.imported && <a href={job.url} rel="noreferrer" target="_blank">Source · Jobicy ↗</a>}</div>
+          <small>{score} / 100 match</small>
+        </div>):<p>Add skills and <Link to="/jobs">explore jobs</Link> to find matches.</p>}</Load>
+    </section>
   </div>}</Load>
 }

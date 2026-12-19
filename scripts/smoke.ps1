@@ -13,7 +13,7 @@ $env:DB_URL = 'jdbc:postgresql://127.0.0.1:15432/postgres'
 $env:SPRING_PROFILES_ACTIVE = 'local'
 $env:PORT = '18080'
 $env:API_TARGET = 'http://127.0.0.1:18080'
-$jar = "$root/backend/target/careeros-0.6.0.jar"
+$jar = "$root/backend/target/careeros-0.7.0.jar"
 $env:CAREEROS_OUTBOX = Join-Path $work "outbox"
 $env:RESUME_DIRECTORY = Join-Path $work "private-files"
 $pgStarted = $false
@@ -25,6 +25,9 @@ try {
     Remove-Item -LiteralPath "$work/password"
     pg_ctl -D "$work/data" -l "$work/database.log" -o "-p 15432 -h 127.0.0.1" -w start
     $pgStarted = $true
+    if (!$IntegrationOnly) {
+        $env:CAREEROS_SMOKE_ADMIN = [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(24))
+    }
     mvn.cmd -B -ntp -f "$root/backend/pom.xml" "-Dtest=*IT" test jacoco:report *> "$work/integration.log"
     if ($IntegrationOnly) { return }
     $api = Start-Process java -ArgumentList "-jar `"$jar`"" -WindowStyle Hidden -PassThru -RedirectStandardOutput "$work/api.log" -RedirectStandardError "$work/error.log"
@@ -52,7 +55,7 @@ try {
             throw "Incorrect OpenAPI contract for $resource"
         }
     }
-    foreach ($path in 'resumes','notifications','dashboard','ai/settings') {
+    foreach ($path in 'resumes','notifications','dashboard','ai/settings','jobs','community/posts','admin/overview') {
         if (!$spec.paths."/api/v1/$path".get.security) { throw "Missing protected GET /$path" }
     }
     Write-Output 'OpenAPI schemas and authorization passed.'
@@ -61,6 +64,7 @@ try {
     Remove-Item Env:PGPASSWORD, Env:DB_PASSWORD
     npm.cmd run e2e
 } finally {
+    $env:CAREEROS_SMOKE_ADMIN = $null
     if ($api -and !$api.HasExited) { $api.Kill(); $api.WaitForExit() }
     if ($pgStarted) { pg_ctl -D "$work/data" -m fast -w stop }
     Pop-Location

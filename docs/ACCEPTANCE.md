@@ -1,6 +1,6 @@
 # Acceptance criteria
 
-[Product specification](../REQUIREMENTS.md) lists every field, status and page. The following checks define release gates. Each workflow requires a happy path and a failure test. The local build includes M1 through M5. [Core API contracts](CORE_API.md) describe the tested backend. M4 covers the corresponding user interface. Real mailbox delivery awaits provider approval.
+[Product specification](../REQUIREMENTS.md) lists every field, status and page. The following checks define release gates. Each workflow requires a happy path and a failure test. The local build includes M1 through M7. [Core API contracts](CORE_API.md) describe the tested backend. M4 covers the corresponding user interface. Real mailbox delivery awaits provider approval.
 
 | Scope | Observable result |
 | --- | --- |
@@ -14,5 +14,5 @@
 | Administration | Only ADMIN can moderate and change account status. Record actions without exposing private files, chats or hashes. |
 | M5 infrastructure | Deny unconsented work. Bound input, output, time, concurrent work and daily use. Confirm admission under concurrent requests, UTC rollover, consent invalidation, cross-user isolation, deletion, malformed model output and transient failure handling. Verify the native mode plus real PDF indexing and retrieval with Testcontainers and Edge. |
 | M6 AI features | Test consent denial, quota exhaustion, prompt injection, isolation, deletion and provider outage. Analyses cite supplied evidence. ATS estimates explain scoring. Interview feedback and roadmaps validate against schemas. Exercise all six screens with the offline model, verify cited replies, reject unverified quotes and stale edits, and test native V7 followed by optional V6. |
-| Discovery and community | Imported links work without a provider. Recommendations explain ranking. Public profiles are opt-in. Reports and moderation never grant access to private data. |
+| Discovery and community | Import a private HTTPS link with a pasted description. Verify anonymous feed caching, filters, attribution, unavailable bookmarks, matching reasons and idempotent conversion. Test community opt-in, unpublishing, duplicate rejection, replies, likes, alert preferences, abuse limits and reports. Verify private data and actions stay isolated, including for administrators. |
 | Release | Verify keyboard and responsive journeys, accessibility, error recovery, dependency checks, restore drill, migration integrity, deployment gates and ₹0 terms. No paid fallback. |

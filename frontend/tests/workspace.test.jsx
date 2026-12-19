@@ -1,6 +1,10 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter, Routes, Route } from 'react-router-dom'
+import Jobs from '../src/pages/Jobs'
+import Community, { PublicProfile } from '../src/pages/Community'
+import Admin from '../src/pages/Admin'
+import { publicProfile } from '../src/services/account'
 import Coach from '../src/pages/Coach'
 import Shell from '../src/layouts/Shell'
 import Dashboard from '../src/pages/Dashboard'
@@ -13,7 +17,7 @@ import { account, submit, downloadResume } from '../src/services/account'
 import { allPages, monthRange, localTime } from '../src/utils/workspace'
 
 vi.mock('../src/services/account',async original=>({
-  ...await original(), account:vi.fn(),submit:vi.fn(),downloadResume:vi.fn(),
+  ...await original(), publicProfile:vi.fn(), account:vi.fn(),submit:vi.fn(),downloadResume:vi.fn(),
 }))
 
 const job={id:'a',company:'Studio',jobTitle:'Engineer',status:'SAVED',resumeId:'r',deadline:'2030-09-08'}
@@ -39,6 +43,7 @@ beforeEach(()=>{
   data={
     '/ai/settings':{localConsent:false,vectorAvailable:false,requestsToday:0,dailyLimit:20,reservedTokens:0,tokenLimit:65536,perMinute:5},
     '/me':{profile:{fullName:'Avery Lee'}},
+    '/jobs':{results:list()},
     '/applications':{results:list(job)},
     '/applications/a':job,'/applications/a/history':list({id:'h',status:'SAVED'}),
     '/resumes':list(doc),'/resumes/r':doc,'/resumes/r/text':{text:'Synthetic PDF'},
@@ -246,7 +251,7 @@ it('sends unchecked settings as explicit false values',async ()=>{
   await see('Goal deadlines')
   fireEvent.click(screen.getByLabelText('Goal deadlines'))
   click('Save preferences')
-  await sent('/notifications/preferences',{timeZone:'UTC',goals:false,learning:false,interviews:false,applications:false,accountEvents:false},'put')
+  await sent('/notifications/preferences',{timeZone:'UTC',goals:false,learning:false,interviews:false,applications:false,accountEvents:false,recommendations:false,community:false},'put')
   await see('Preferences saved.')
 })
 
@@ -485,4 +490,178 @@ it('explains why chat is unavailable on native PostgreSQL',async ()=>{
   coach('CHAT',{vectorAvailable:false,generationAvailable:false})
   await see(/Chat requires the pgvector profile/)
   expect(screen.queryByLabelText('Question')).toBeNull()
+})
+
+const listing={job:{id:'j',company:'Synthetic studio',title:'Web developer',description:'Work on Java',
+  location:'Pune',experience:'Junior',remote:true,imported:true,url:'https://example.invalid/job',available:true},
+  score:35,reasons:['Skills +35 · Java']}
+const post={id:'p',kind:'POST',body:'Share a study tip',alias:'Learner',profileId:'m',replies:0,likes:0}
+
+it('imports a private job and preserves input when an import fails',async ()=>{
+  data['/jobs']={results:list()}
+  show(<Jobs/>,'/jobs')
+  await see(/No jobs found/)
+  click('Import job')
+  change('Official job URL','https://example.invalid/job')
+  change('Company','Synthetic studio')
+  change('Job title','Web developer')
+  change('Job description','Work on Java')
+  fireEvent.click(screen.getByLabelText('Remote role'))
+  account.mockRejectedValueOnce({response:{status:409,data:{detail:'Duplicate listing'}}})
+  click('Import privately')
+  await see('Duplicate listing')
+  expect(screen.getByLabelText('Company').value).toBe('Synthetic studio')
+  click('Import privately')
+  await sent('/jobs',{company:'Synthetic studio',title:'Web developer',url:'https://example.invalid/job',
+    location:'',experience:'',description:'Work on Java',remote:true},'post')
+  await see('Job imported privately.')
+})
+
+it('filters the shared batch locally, handles cooldown and saves a bookmark',async ()=>{
+  data['/jobs']={results:list(listing),feed:{refreshedAt:'2026-01-01T12:00:00Z',nextRequest:'2099-01-01T12:00:00Z'}}
+  show(<Jobs/>)
+  await see('Web developer')
+  change('Role','developer')
+  change('Workplace','true')
+  click('Search')
+  await sent('/jobs?view=ALL&role=developer&remote=true&page=0')
+  await see('Web developer')
+  click('Clear')
+  click('Saved only')
+  await sent('/jobs?view=SAVED&page=0')
+  await see('Web developer')
+  account.mockRejectedValueOnce({response:{status:429,data:{detail:'Feed cooldown'}}})
+  click('Refresh Jobicy')
+  await see('Feed cooldown')
+  click('Refresh Jobicy')
+  await see('Jobicy feed refreshed.')
+  await see('Web developer')
+  click('Save job')
+  await sent('/jobs/j/saved',{},'put')
+})
+
+it('explains a recommendation on demand and tracks it as saved',async ()=>{
+  data['/ai/settings']={localConsent:true,generationAvailable:true}
+  data['/jobs']={results:list({...listing,job:{...listing.job,saved:true,imported:false}})}
+  show(<Jobs recommendations/>)
+  await see('Skills +35 · Java')
+  click('Job details')
+  await see('Explain with local AI')
+  account.mockResolvedValueOnce({advice:'Review Java requirements.'})
+  click('Explain with local AI')
+  await see('Review Java requirements.')
+  click('Track application')
+  await see('Saved application')
+  await sent('/jobs/j/track',{},'post')
+})
+
+it('keeps expired listings out of the tracking action and allows removal',async ()=>{
+  data['/jobs']={results:list({...listing,job:{...listing.job,saved:true,available:false}})}
+  show(<Jobs/>)
+  await see(/Unavailable in the current feed/)
+  expect(screen.queryByText('Track application')).toBeNull()
+  click('Unsave')
+  await sent('/jobs/j/saved',{},'delete')
+})
+
+it('publishes an explicitly consented alias and loads the public card',async ()=>{
+  data['/community/profile']={profile:null}
+  show(<Community/>,'/community?view=Profile')
+  await see('Public alias')
+  change('Public alias','Learner')
+  change('Short bio','Learning Java')
+  fireEvent.click(screen.getByLabelText(/Show this profile/))
+  data['/community/profile']={profile:{id:'m',alias:'Learner',body:'Learning Java'}}
+  click('Publish profile')
+  await sent('/community/profile',{alias:'Learner',body:'Learning Java',publish:true},'post')
+  await see('Learning Java')
+  expect(screen.getByText('View public link').getAttribute('href')).toBe('/people/m')
+})
+
+it('shows only opted-in public content and retries unavailable links',async ()=>{
+  publicProfile.mockRejectedValueOnce({response:{status:404}}).mockResolvedValueOnce({alias:'Learner',body:'Learning Java'})
+  render(<MemoryRouter initialEntries={['/people/m']}><Routes><Route path="/people/:id" element={<PublicProfile/>}/></Routes></MemoryRouter>)
+  await see('Try again')
+  click('Try again')
+  await see('Learning Java')
+  expect(publicProfile).toHaveBeenCalledWith('m')
+  expect(account).not.toHaveBeenCalled()
+})
+
+it('posts plain text and searches discussions and people',async ()=>{
+  data['/community/posts']=list()
+  data['/community/people']=list({...post,kind:'PROFILE',body:'Study partner'})
+  show(<Community/>)
+  await see(/No discussions yet/)
+  change('Start a discussion','Practice <b>Java</b>')
+  data['/community/posts']=list({...post,body:'Practice <b>Java</b>',mine:true})
+  click('Share post')
+  await sent('/community/posts',{body:'Practice <b>Java</b>'},'post')
+  await see('Practice <b>Java</b>')
+  change('Search community','Java')
+  click('Search')
+  await sent('/community/posts?q=Java&page=0')
+  click('People')
+  await see('Study partner')
+  click('Mine')
+  await sent('/community/posts?mine=true&page=0')
+})
+
+it('submits a report, toggles likes and posts a comment',async ()=>{
+  data['/community/posts']=list(post)
+  data['/community/posts/p/comments']=list()
+  show(<Community/>)
+  await see(post.body)
+  click('Report')
+  change('Reason','PRIVACY')
+  click('Send report')
+  await sent('/community/p/reports',{reason:'PRIVACY'},'post')
+  await see('Report submitted for review.')
+  await see(post.body)
+  data['/community/posts']=list({...post,liked:true,likes:1})
+  click('Like · 0')
+  await see('Unlike · 1')
+  click('Unlike · 1')
+  await sent('/community/posts/p/like',{},'delete')
+  await see(post.body)
+  click('Comments · 0')
+  await see('No comments yet.')
+  change('Your comment','Practice SQL')
+  click('Post comment')
+  await sent('/community/posts/p/comments',{body:'Practice SQL'},'post')
+})
+
+it('prevents ordinary users from requesting any admin data',async ()=>{
+  render(<MemoryRouter initialEntries={['/admin']}><Routes>
+    <Route element={<Shell/>}><Route path="/admin" element={<Admin/>}/></Route>
+    <Route path="/unauthorized" element={<p>Denied</p>}/>
+  </Routes></MemoryRouter>)
+  await see('Denied')
+  expect(account.mock.calls.map(([path])=>path)).toEqual(['/me'])
+})
+
+it('confirms moderation, filters accounts and reads audit events',async ()=>{
+  data['/me'].role='ADMIN'
+  data['/admin/overview']={accounts:9,applications:8,posts:3,pendingReports:1,attempts:4,storageBytes:22}
+  data['/admin/reports']=list({...post,reason:'SPAM'})
+  data['/admin/users']=list({id:'u',role:'USER',status:'ACTIVE',email:'member@example.invalid'})
+  data['/admin/audit']=list({id:'t',action:'HIDE',targetId:'p',actorId:'u'})
+  vi.spyOn(window,'confirm').mockReturnValueOnce(false).mockReturnValue(true)
+  show(<Admin/>)
+  await see(post.body)
+  click('Dismiss')
+  expect(account).not.toHaveBeenCalledWith('/admin/reports/p',{decision:'DISMISS'},'patch')
+  click('Hide')
+  await sent('/admin/reports/p',{decision:'HIDE'},'patch')
+  await see('Action recorded.')
+  click('Users')
+  await see('member@example.invalid')
+  change('Account status','ACTIVE')
+  click('Search')
+  await sent('/admin/users?status=ACTIVE&page=0')
+  await see('member@example.invalid')
+  click('Disable')
+  await sent('/admin/users/u',{status:'DISABLED'},'patch')
+  click('Audit')
+  await see('Actor u · Target p')
 })
