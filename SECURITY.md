@@ -62,3 +62,11 @@ The server enforces the ADMIN role. Admin data includes account email, ID, statu
 Run the [M9 checks](docs/REGRESSION.md) before release. The project uses local [Gitleaks](https://github.com/gitleaks/gitleaks) and [OSV-Scanner offline mode](https://google.github.io/osv-scanner/usage/offline-mode/) with public advisory snapshots. The scanner inventory contains package coordinates and versions. Test reports can include synthetic fixtures and local paths. Keep them out of Git and do not upload them. Recheck advisories regularly. A clean report only covers known matches in the scanned inventory at that time. See [verification history](REPORT.md) for outstanding findings.
 
 The approved Spring Boot 4 upgrade removed the three [Spring 6.2 advisory matches](docs/REGRESSION.md#spring-release-blocker) from the tested dependency inventory. Keep validation of unknown properties and numeric enum ordinals enabled. Use the complete check on dependency changes, including the session, CSRF, private export and AI isolation tests. Update the public OSV snapshots before making release decisions.
+
+## Local containers
+
+Use [the local launcher](docs/DOCKER.md) with synthetic data. HTTP and development cookies are limited to loopback use. The Docker daemon, local administrators and anyone who can execute commands in the database or API containers are trusted. The database socket permits bootstrap administration inside the container. Host connections require SCRAM. The application login can run schema migrations but cannot create roles or databases. The bootstrap role has no password after initialization.
+
+Keep all three volumes private. The key volume contains a plaintext database password with restricted file permissions. The API reads it through a read-only mount. Nginx receives no volume. Do not share volume contents, codes, browser sessions, authenticated request traces or full container diagnostics. Use the clipboard helper only on a trusted machine with clipboard sharing and history disabled. Request new codes after a restart. Do not publish this stack directly to a network.
+
+The live server returns an empty 403 directly for missing CSRF tokens. Forwarding a denial to the protected error route previously replaced the status with 401. Keep that route private and test both the live server and Nginx.

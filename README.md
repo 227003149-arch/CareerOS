@@ -1,10 +1,20 @@
 # CareerOS
 
-A career workspace for job seekers. Milestone 1 provides the working connection from a React status page to a Spring Boot API backed by PostgreSQL. The status button checks the real service. Milestone 2 adds local registration, verification, session management, password recovery and private profiles. Milestone 3 adds the [core REST API](docs/CORE_API.md) for applications, interviews, skills, goals, private résumés, dashboard metrics and in-app notifications. Milestone 4 connects these records to a responsive workspace with light and dark themes. Milestone 5 adds opt-in local résumé search, consent and usage budgets. Milestone 6 adds a [private career coach](docs/COACH.md) with six workflows and optional offline generation. Milestone 7 adds [job discovery, matching, community and moderation](docs/DISCOVERY.md). Milestone 8 checks [session, file, AI and workspace isolation](docs/ISOLATION.md). Milestone 9 adds [repeatable regression and release gates](docs/REGRESSION.md). See [the roadmap](ROADMAP.md) for remaining modules.
+A career workspace for job seekers. Milestone 1 provides the working connection from a React status page to a Spring Boot API backed by PostgreSQL. The status button checks the real service. Milestone 2 adds local registration, verification, session management, password recovery and private profiles. Milestone 3 adds the [core REST API](docs/CORE_API.md) for applications, interviews, skills, goals, private résumés, dashboard metrics and in-app notifications. Milestone 4 connects these records to a responsive workspace with light and dark themes. Milestone 5 adds opt-in local résumé search, consent and usage budgets. Milestone 6 adds a [private career coach](docs/COACH.md) with six workflows and optional offline generation. Milestone 7 adds [job discovery, matching, community and moderation](docs/DISCOVERY.md). Milestone 8 checks [session, file, AI and workspace isolation](docs/ISOLATION.md). Milestone 9 adds [repeatable regression and release gates](docs/REGRESSION.md). Milestone 10 adds [Docker Compose with persistent pgvector and private files](docs/DOCKER.md). See [the roadmap](ROADMAP.md) for remaining modules.
 
-## Try an account
+## Start with Docker on Windows
 
-After starting both processes below, open [Sign in](http://127.0.0.1:5173/login). See the [local verification walkthrough and API contract](docs/IDENTITY.md). Real email delivery is unconfigured. Use test addresses only. The local inbox defaults to ~/.careeros/outbox and can be overridden with CAREEROS_OUTBOX. Keep this private directory outside the repository and OneDrive.
+With Docker Desktop running Linux containers and PowerShell 7.4+, run this from the repository root.
+
+```powershell
+pwsh -NoProfile -File scripts/compose.ps1 up
+```
+
+Open [CareerOS](http://127.0.0.1:5173). Register with a synthetic address. Run `pwsh -NoProfile -File scripts/compose.ps1 code` to copy the local verification code privately, then clear the clipboard after use. Run `pwsh -NoProfile -File scripts/compose.ps1 stop` to stop the services and keep your data. See [ports, limits, storage and the recreation test](docs/DOCKER.md).
+
+## Try a native account
+
+After starting [both native processes](#run-interactively), open [Sign in](http://127.0.0.1:5173/login). See the [local verification walkthrough and API contract](docs/IDENTITY.md). Real email delivery is unconfigured. Use test addresses only. The local inbox defaults to ~/.careeros/outbox and can be overridden with CAREEROS_OUTBOX. Keep this private directory outside the repository and OneDrive.
 
 ## Explore the workspace
 
@@ -68,4 +78,4 @@ In another terminal run `cd frontend`, then `npm run dev`. Visit [the workspace]
 
 ## Delivery boundaries
 
-Local native execution is supported. Container builds and Compose with pgvector on host port 5433 are planned for M10. No Dockerfiles, workflows, deployment URL or project license yet. Jobicy is the only external job provider. Before deployment, verify provider terms and approval, provision TLS and secrets, route the SPA and API through a trusted origin, run migrations and gated CI, then check health and ownership in staging. See [architecture](ARCHITECTURE.md), [security](SECURITY.md) and [verification history](REPORT.md).
+Native and Compose execution are local. Remote workflows, deployment and project licensing require separate approval. Jobicy is the only external job provider. Before deployment, verify provider terms and approval, provision TLS and secrets, route the SPA and API through a trusted origin, run migrations and gated CI, then check health and ownership in staging. See [architecture](ARCHITECTURE.md), [security](SECURITY.md) and [verification history](REPORT.md).

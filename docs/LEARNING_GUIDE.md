@@ -5,7 +5,7 @@
 3. Read CareerOsApplication and SecurityConfig. @SpringBootApplication starts scanning. @Bean registers the filter chain. Actuator supplies the health endpoint. Why deny unknown routes?
 4. Compare application-local.properties with application-prod.properties. Find the datasource and Flyway settings. Read V1 and scripts/check.sql. Why does a unique index prevent races that a pre-insert lookup cannot?
 5. Compare MockMvc access tests, mocked Axios tests and Playwright against a live database. Read scripts/smoke.ps1 to see how random credentials and separate ports isolate the run. What does each layer miss?
-6. Follow the ER diagram and planned authentication flow. Explain why ownership checks must also apply to vector retrieval and why deleting a resume must invalidate embeddings. Later study container health dependencies and CI promotion gates as they land.
+6. Follow the ER diagram and planned authentication flow. Explain why ownership checks must also apply to vector retrieval and why deleting a resume must invalidate embeddings. Study the M10 container health dependencies below and review CI promotion gates when they land.
 
 ## Core backend walkthrough
 
@@ -72,3 +72,10 @@ Follow Auth.jsx → services/account.js → SecurityConfig → AuthController �
 ### Follow a framework upgrade
 
 Start at backend/pom.xml and compare its managed versions with the generated inventory. Follow a request through GoalService.Step, then read CoreIT.skillsAndMilestones. Jackson 3 treats a missing primitive differently, so the optional flag has an explicit default. Compare that with the test for a numeric application status, which must still fail. Verify both cases before changing global JSON settings.
+
+## M10 · Follow an upload through Docker
+
+1. Read [the Compose guide](DOCKER.md). Trace a résumé upload from the browser through Nginx to the API. Identify which volume holds the bytes and which holds the owner, digest and chunks.
+2. Compare the database health probe with a TCP connection test. Explain which one detects a missing extension or mismatched key.
+3. Follow [the replacement check](../frontend/tests/compose.js). Explain how changing all three container IDs while retrieving the original PDF and passages demonstrates persistence. Why do old download URLs and access tokens fail even though the refresh session still works?
+4. Compare the local and container runs. Identify the process that can read the private inbox and the one that serves static files.

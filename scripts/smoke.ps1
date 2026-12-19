@@ -13,7 +13,8 @@ $env:DB_URL = 'jdbc:postgresql://127.0.0.1:15432/postgres'
 $env:SPRING_PROFILES_ACTIVE = 'local'
 $env:PORT = '18080'
 $env:API_TARGET = 'http://127.0.0.1:18080'
-$jar = "$root/backend/target/careeros-0.9.0.jar"
+$version = ([xml](Get-Content "$root/backend/pom.xml" -Raw)).project.version
+$jar = "$root/backend/target/careeros-$version.jar"
 $env:CAREEROS_OUTBOX = Join-Path $work "outbox"
 $env:RESUME_DIRECTORY = Join-Path $work "private-files"
 $pgStarted = $false
@@ -60,6 +61,8 @@ try {
     }
     Write-Output 'OpenAPI schemas and authorization passed.'
     if ((Invoke-WebRequest "$env:API_TARGET/actuator/env" -SkipHttpErrorCheck).StatusCode -ne 401) { throw 'Unexpected actuator access' }
+    $denied=Invoke-WebRequest "$env:API_TARGET/api/v1/auth/refresh" -Method Post -SkipHttpErrorCheck
+    if ($denied.StatusCode -ne 403 -or $denied.RawContentLength -ne 0) { throw 'Incorrect CSRF denial' }
     psql -X -v ON_ERROR_STOP=1 -h 127.0.0.1 -p 15432 -U check_user -d postgres -f "$PSScriptRoot/check.sql"
     Remove-Item Env:PGPASSWORD, Env:DB_PASSWORD
     npm.cmd run e2e

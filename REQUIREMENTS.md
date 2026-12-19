@@ -2,6 +2,10 @@
 
 Acceptance tests and delivery boundaries are in docs/ACCEPTANCE.md. This specification covers both releases. See ROADMAP.md for current delivery status.
 
+### Local M10 scope
+
+Implement section 14 with a [local Compose stack](docs/DOCKER.md). Build the Java 21 API and React SPA in stages. Run the API, web server and PostgreSQL with pgvector as non-root users. Verify readiness, loopback access, migration integrity and private storage across complete container replacement. Preserve volumes and keep development secrets out of source and images.
+
 ### Local M9 scope
 
 Use the approved Spring Boot 4, Spring Framework 7 and JUnit 6 upgrade while retaining Java 21 and React. Run full native and vector regressions with the existing offline model. Require at least 80% coverage of backend lines and branches, backend lines in each feature package, and frontend lines, branches, statements and functions. Verify installed and transitive dependencies, check public advisory snapshots offline, and scan local Git history, staged changes and working sources for secrets. Block release for incomplete suites, missing evidence or unresolved matches. See [the regression guide](docs/REGRESSION.md).

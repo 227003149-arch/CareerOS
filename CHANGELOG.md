@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.10.0 · 2026-12-19
+
+- Added non-root Compose services for Nginx, Java 21 and PostgreSQL 18 with pgvector. Three named volumes keep database state, an automatically generated key and private uploads.
+- Added [local startup and verification commands](docs/DOCKER.md), including a synthetic application, PDF and vector search test across container replacement.
+- Corrected the live server's response to missing CSRF tokens. Direct denials return an empty 403 without forwarding to a protected error route.
+
 ## 0.9.0 · 2026-12-19
 
 - Migrated the Java 21 backend to Spring Boot 4.2.1, Spring Framework 7.1.1 and JUnit 6.1.3. Aligned Spring AI, Springdoc, Flyway and Testcontainers with Boot 4. React is unchanged.

@@ -305,3 +305,48 @@ This entry supersedes the blocked development checkpoint above. The owner approv
 The regression used synthetic data, controlled job responses and the approved offline model. Scans cover known advisories in the snapshots and the local default Gitleaks rules. They cannot certify the absence of vulnerabilities or sensitive information. Build plugins, host software, container layers and inference binaries are outside the Maven and npm audit. See [the regression guide](docs/REGRESSION.md) and [security notes](SECURITY.md). No external accounts, system installations, paid services, email delivery, deployment, remote Git operations or real job refresh were used. Cost ₹0.
 
 Milestone 10 covers non-root images, Docker Compose and local storage verification.
+
+# Milestone 10 · Local Docker Compose
+
+19 December 2026 · CareerOS 0.10.0 · local tag milestone-10
+
+## Delivery
+
+- Built digest-pinned multi-stage Java 21 and React images plus PostgreSQL 18 with pgvector. The three non-root services drop all capabilities, use read-only root filesystems and allow writes only to their required mounts and temporary locations.
+- Added an [anonymous Windows launcher and storage guide](docs/DOCKER.md). Two networks separate web and database traffic. PostgreSQL creates the extension, a restricted role and an application password on first initialization. Spring reads the password through a read-only config tree. Flyway migrations were unchanged.
+- Added an isolated container replacement test. Updated the native smoke check to follow the project version and exercise the live CSRF denial.
+
+## Docker verification
+
+| Command or check | Observed result |
+| --- | --- |
+| `docker compose config --quiet`, rendered config and `scripts/compose.ps1 status` | Default bindings are 127.0.0.1 on 5173 for web and 5433 for PostgreSQL. The API has no host port. The separate test project used 15174 and 15433. |
+| `docker compose build` and `docker compose up -d --no-build --wait --wait-timeout 240` | All three services built and became healthy in dependency order. The Maven image build passed 27 tests. The Node 24 build installed the locked dependencies and built the SPA. The initial empty database applied nine migrations. |
+| `docker compose exec`, image inspection and Windows `pg_isready` | Nginx 1.30.9 ran as UID 101, Temurin 21.0.13.1 as 10001, PostgreSQL 18.4 with pgvector 0.8.2 as 999. Host port 15433 accepted connections. Checked runtime metadata for password, API key and token variables without printing any values. |
+| `pwsh -NoProfile -File scripts/compose.ps1 verify -TestProject careeros-m10-6142f8ccad` | Passed on the isolated test project. Verified health, non-root identities, read-only roots, dropped capabilities, restricted login, disabled postgres password, nine applied migrations, private route restrictions and CSRF. All three container IDs changed. Refresh rotation worked. Old bearer and PDF links failed. A saved application, exact PDF bytes and search result survived without reindexing. |
+| Edge on the Compose origin | Signed in through Nginx, loaded /resumes directly and found the saved passage. Inspected the 375 and 1360 px captures. No horizontal overflow, script errors or CSP violations. The successful run deleted its synthetic account. |
+| Offline `docker run` checks with no network and temporary memory mounts | The database entrypoint refused an existing cluster with no key and a stale key without a cluster. Verified the final API and SPA artifacts, absence of build trees and build runtimes, and read-only application directories. |
+| `docker compose down` and `docker volume ls` | Only the verification containers and networks were removed. The test project's postgres-data, database-key and resume-data volumes remain private. They can include synthetic data from an earlier interrupted scenario. No volumes or databases were deleted. |
+
+## Issues corrected
+
+The first database network used Docker internal mode. The database passed its in-container probe while Windows could not reach the published port. A separate bridge with explicit loopback binding fixed that. The live servlet container also forwarded missing-CSRF denials to a protected error route, returning 401. Spring now sends the documented empty 403 directly. The replacement test initially reused a CSRF token after authentication and correctly received 403. It now follows the SPA's fresh-token flow for each write. The full replacement check then passed.
+
+## Final clean regression
+
+Repeated `pwsh -NoProfile -File scripts/regression.ps1` after the live CSRF change so all coverage data came from the same build. Exit code 0.
+
+| Gate | Result |
+| --- | --- |
+| Maven clean verify, native PostgreSQL and pgvector with the approved offline model | 60 Java tests passed, including 27 unit, 25 native integration and 8 vector tests. No errors, failures or skips. The live native HTTP assertion verified a missing CSRF token returns an empty 403. |
+| Locked npm install, dependency tree, lint, Vitest and production build | Passed. All 64 tests passed. Frontend lines 90.93%, branches 83.02%, statements 89.21% and functions 90.03% using the gate's rounded totals. |
+| Edge | 10 native journeys and one vector journey passed. No skips, failures or flaky results. The vector journey runs inside a Java test. The Compose verification is separate. |
+| JaCoCo | Lines 97.03% (1,764/1,818), branches 82.16% (677/824). All 15 feature packages exceeded 90% lines. The 80% thresholds remain in force. |
+| Dependency and secret checks | The offline advisory check found no matches among 181 Maven and 341 npm versions. Gitleaks passed for history, staged files and working sources. The additional staged pattern check matched only the deferred password file read in the Compose health probe. No credential value was embedded. Local documentation links and whitespace checks passed. |
+| Cleanup | Zero remaining verification containers, test port listeners or local inference processes. The interactive project was left stopped. |
+
+## Boundaries and next steps
+
+The Compose stack supports local pgvector search. Optional generation remains in the native model launcher. Docker verification used synthetic data and an isolated project. The manual clipboard command was left unused. Verification read the synthetic code in memory. The advisory check covers Maven and npm inventories and does not assess operating system packages or image layers. Recovery from physical volume loss still requires a separate backup and restore drill. No cloud accounts, registry sign-in, remote Git, paid services, system changes or real email were used. Cost ₹0.
+
+Milestone 11 covers GitHub and CI. External account access, repository creation and pushes require explicit authorization.

@@ -1,0 +1,84 @@
+# Local development only. Credentials are created inside the paired volumes on first boot.
+x-runtime: &runtime
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  stop_grace_period: 45s
+
+services:
+  database:
+    <<: *runtime
+    build: ./docker/postgres
+    environment:
+      POSTGRES_DB: careeros
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
+      POSTGRES_HOST_AUTH_METHOD: scram-sha-256
+    ports:
+      - "127.0.0.1:${CAREEROS_DB_PORT:-5433}:5432"
+    networks: [data]
+    volumes:
+      - postgres-data:/var/lib/postgresql
+      - database-key:/run/careeros-key
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+      - /var/run/postgresql:uid=999,gid=999,mode=0755
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          test -s /run/careeros-key/DB_PASSWORD &&
+          PGPASSWORD="$$(cat /run/careeros-key/DB_PASSWORD)"
+          psql -X -w -h 127.0.0.1 -U careeros -d careeros -Atc
+          "SELECT 1 FROM pg_extension WHERE extname='vector'" | grep -qx 1
+      interval: 5s
+      timeout: 4s
+      retries: 12
+      start_period: 30s
+
+  backend:
+    <<: *runtime
+    build: ./backend
+    depends_on:
+      database:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: local,vector
+      SPRING_CONFIG_IMPORT: configtree:/run/careeros-key/
+      SERVER_ADDRESS: 0.0.0.0
+      SPRINGDOC_API_DOCS_ENABLED: "false"
+      SPRINGDOC_SWAGGER_UI_ENABLED: "false"
+      DB_URL: jdbc:postgresql://database:5432/careeros
+      DB_USER: careeros
+      RESUME_DIRECTORY: /data/resumes
+      RESUME_QUOTA_BYTES: "${RESUME_QUOTA_BYTES:-10485760}"
+      CAREEROS_OUTBOX: /tmp/outbox
+    group_add: ["999"]
+    networks: [web, data]
+    volumes:
+      - database-key:/run/careeros-key:ro
+      - resume-data:/data/resumes
+    tmpfs:
+      - /tmp:size=128m,mode=1777
+    mem_limit: 1g
+
+  frontend:
+    <<: *runtime
+    build: ./frontend
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${CAREEROS_WEB_PORT:-5173}:8080"
+    networks: [web]
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+
+networks:
+  web:
+  data:
+    driver: bridge
+
+volumes:
+  postgres-data:
+  database-key:
+  resume-data:

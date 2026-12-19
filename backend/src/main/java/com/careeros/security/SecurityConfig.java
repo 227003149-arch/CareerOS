@@ -55,7 +55,10 @@ public class SecurityConfig {
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .requestCache(c -> c.disable())
             .logout(l -> l.disable())
-            .exceptionHandling(e -> e.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
+            .exceptionHandling(e -> e
+                .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED))
+                // sendError dispatches anonymous CSRF failures to the protected /error route.
+                .accessDeniedHandler((request,response,denied) -> response.setStatus(HttpStatus.FORBIDDEN.value())))
             .authorizeHttpRequests(auth -> {
                 auth.requestMatchers(HttpMethod.GET, "/actuator/health","/api/v1/auth/csrf").permitAll();
                 auth.requestMatchers(HttpMethod.POST, "/api/v1/auth/register","/api/v1/auth/login",

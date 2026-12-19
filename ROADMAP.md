@@ -10,8 +10,8 @@
 - [x] M7 · [Job discovery, recommendations, community and moderation](docs/DISCOVERY.md), in-app alerts and admin dashboard. Email remains unconfigured.
 - [x] M8 · [Security review and cross-module isolation](docs/ISOLATION.md), session protection, private exports, Flyway V9 and local regression checks.
 - [x] M9 · [Full regression, coverage gates, dependency and secret checks](docs/REGRESSION.md). The approved Spring Boot 4, Spring Framework 7 and JUnit 6 migration passed the [local checks](REPORT.md).
-- [ ] M10 · Next up — Non-root images, Compose, pgvector and storage verification.
-- [ ] M11 · Authorized GitHub repository and gated CI.
+- [x] M10 · [Non-root Compose services, pgvector and persistent storage](docs/DOCKER.md). Verified the synthetic application, session, résumé bytes and vector search across replacement of all three containers.
+- [ ] M11 · Next up — GitHub repository and gated CI, pending authorization.
 - [ ] M12 · Approved free services after terms, privacy and quota checks.
 - [ ] M13 · Authorized deployment and live journey verification.
 - [ ] M14 · Regression, operational runbooks and final delivery.
