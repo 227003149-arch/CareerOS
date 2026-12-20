@@ -36,6 +36,16 @@ foreach ($file in $workflows) {
 }
 Write-Output 'Workflow lint and policy checks passed.'
 
+. "$PSScriptRoot/scan-count.ps1"
+Confirm-HistoryCount '1 commit scanned.' 1
+Confirm-HistoryCount "`e[32mINF`e[0m `e[1m12 commits scanned.`e[0m" 12
+foreach ($summary in '','2 commits scanned.','112 commits scanned.','12 commits scanned. 1 commit scanned.') {
+    $blocked=$false
+    try { Confirm-HistoryCount $summary 12 } catch { $blocked=$true }
+    if (!$blocked) { throw 'Unexpected history count accepted' }
+}
+Write-Output 'History count checks passed for plain, colored, missing and incorrect output.'
+
 $sha='a'*40
 $valid=@{Event='push'; Ref='refs/heads/main'; Regression='success'; Images='success'
     Tested=$sha; Current=$sha; Checkout=$sha}

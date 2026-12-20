@@ -380,5 +380,9 @@ The owner approved one private main push and CI verification at ₹0 and confirm
 ## Final pre-push checks
 
 - Refreshed both public advisory archives via `scripts/prepare-checks.ps1`. Verified 7,365 Maven entries and 234,601 npm entries. The subsequent `scripts/regression.ps1` run with the approved offline model passed 60 Java tests, 64 frontend tests and 11 browser journeys. Coverage matched the fixture run. The refreshed audit returned zero matches for all 181 Maven and 341 npm versions.
-- Parsed all 12 PowerShell scripts and repeated workflow lint, 18 policy cases, local documentation link checks and `git diff --cached --check`. Gitleaks passed the local history, index and working tree. No private paths, credentials or user documents were identified for publication.
+- Parsed the PowerShell scripts and repeated workflow lint, 18 policy cases, local documentation link checks and `git diff --cached --check`. Gitleaks passed the local history, index and working tree. No private paths, credentials or user documents were identified for publication.
 - The first push is limited to the reviewed main branch. No remote tags or provider integrations are required. Check the hosted jobs for this exact revision in Actions before relying on the release output.
+
+## Hosted verification
+
+The authorized first push of main matched the local commit. On the initial hosted run the Linux scanner returned success but ANSI formatting before the count prevented the completeness check from matching it. The regression job blocked both downstream jobs as designed. Reproduced the output with the pinned Linux scanner in an offline container, which counted all 12 commits. Disabled color, normalized ANSI sequences and added test cases that still reject absent, incorrect or ambiguous counts. The owner authorized CI fixes, reruns and recording the verification result on private main at ₹0.

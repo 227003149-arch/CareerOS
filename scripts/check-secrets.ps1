@@ -13,7 +13,8 @@ if ((Get-FileHash $scanner).Hash -ne $digest) { throw 'Gitleaks verification fai
 if ($env:GITLEAKS_CONFIG -or $env:GITLEAKS_CONFIG_TOML -or (Test-Path "$root/.gitleaks.toml") -or (Test-Path "$root/.gitleaksignore")) {
     throw 'Review Gitleaks configuration before changing the default rules.'
 }
-$flags=@('--no-banner','--ignore-gitleaks-allow','--redact=100','--exit-code=21')
+. "$PSScriptRoot/scan-count.ps1"
+$flags=@('--no-banner','--no-color','--ignore-gitleaks-allow','--redact=100','--exit-code=21')
 function Confirm-Scan($scope,$code) {
     if ($code -eq 21) { throw "Potential credential in $scope. Stop and investigate privately. Revoke exposed credentials." }
     if ($code -ne 0) { throw "Could not scan $scope." }
@@ -32,7 +33,7 @@ try {
     if (($files+$history) -match $forbidden) { throw 'Private or generated file in repository inventory. Inspect privately.' }
     $summary=& $scanner git '--log-opts=--all --full-history' @flags 2>&1
     Confirm-Scan 'Git history' $LASTEXITCODE
-    if (($summary -join ' ') -notmatch "\b$count commits? scanned") { throw 'Incomplete Git scan' }
+    Confirm-HistoryCount ($summary -join ' ') $count
     & $scanner git --staged @flags *> $null
     Confirm-Scan 'staged changes' $LASTEXITCODE
     # Include untracked source files and local edits, never ignored test data or the user's home.
