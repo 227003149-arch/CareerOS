@@ -27,9 +27,9 @@ foreach ($run in 'native','vector') {
     if ($summary.expected -lt $minimum -or $summary.skipped -or $summary.flaky -or $summary.unexpected) { throw "Incomplete $run browser suite" }
     $browser+=$summary.expected
 }
-Write-Output "Passed $java Java tests, $($ui.numPassedTests) UI tests and $browser Edge journeys (vector journey nested in Java)."
+Write-Output "Passed $java Java tests, $($ui.numPassedTests) UI tests and $browser browser journeys (vector journey nested in Java)."
 if (!(Get-Item "$target/jacoco.exec").Length) { throw 'Missing JaCoCo execution data' }
-mvn.cmd -B -ntp -o -f "$root/backend/pom.xml" jacoco:report jacoco:check@regression
+mvn -B -ntp -o -f "$root/backend/pom.xml" jacoco:report jacoco:check@regression
 $report=([xml](Get-Content "$target/site/jacoco/jacoco.xml" -Raw)).report
 function Confirm-Threshold($name,$covered,$total) {
     if ($total -le 0 -or $covered -gt $total -or $covered / $total -lt 0.8) { throw "Coverage below 80% or missing for $name" }

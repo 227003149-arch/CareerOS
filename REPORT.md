@@ -350,3 +350,35 @@ Repeated `pwsh -NoProfile -File scripts/regression.ps1` after the live CSRF chan
 The Compose stack supports local pgvector search. Optional generation remains in the native model launcher. Docker verification used synthetic data and an isolated project. The manual clipboard command was left unused. Verification read the synthetic code in memory. The advisory check covers Maven and npm inventories and does not assess operating system packages or image layers. Recovery from physical volume loss still requires a separate backup and restore drill. No cloud accounts, registry sign-in, remote Git, paid services, system changes or real email were used. Cost ₹0.
 
 Milestone 11 covers GitHub and CI. External account access, repository creation and pushes require explicit authorization.
+
+# Milestone 11 · GitHub and CI/CD
+
+20 December 2026 · CareerOS 0.11.0
+
+## Local implementation
+
+[CareerOS CI](.github/workflows/ci.yml) runs on changes to main, pull requests into main and manual requests. It grants read-only contents access and pins checkout, Java and Node actions by commit. Standard Ubuntu runners use Maven and npm caches, job timeouts and superseded-run cancellation. No scheduled jobs, image pushes, public artifacts, deployment credentials or provider hooks were added.
+
+The regression supports a test-only loopback chat fixture. It uses the normal generation and retrieval paths with controlled responses and checks the real provider request format. The offline model path remains available. The image job requires regression success. The release job outputs the verified SHA only when both jobs passed on the latest main revision. The [runbook](docs/CI.md) covers billing, permissions, diagnostics and the future deployment handoff.
+
+## Verification
+
+| Command or check | Result |
+| --- | --- |
+| `git status -sb`, `git remote`, `gh --version` and local authentication check | Started on clean main at f25b5ab, 11 local commits, no remote. Git 2.51.0.windows.1 and GitHub CLI 2.108.0. The CLI initially had no active login. |
+| `pwsh -NoProfile -File scripts/test-ci.ps1` | Checked the actionlint 1.7.12 archive digest and linted the workflow. The release policy accepted both supported main events and rejected 16 cases including pull requests, stale or malformed SHAs and failed, cancelled, absent or skipped jobs. |
+| `pwsh -NoProfile -File scripts/regression.ps1 -Fixture` | Passed 60 Java tests and 64 frontend tests. Playwright passed 10 native Edge journeys plus one vector journey nested inside a Java test. Verified controlled AI generation, pgvector retrieval, migration behavior, OpenAPI and authorization checks. Inspected mobile and desktop dashboards. |
+| Coverage and advisory gates | JaCoCo 97.03% lines and 82.16% branches. Frontend 90.93% lines, 83.02% branches, 90.03% functions and 89.21% statements. All 80% gates passed. No advisory matches across 181 Maven and 341 npm versions in the fixture run. |
+| `pwsh -NoProfile -File scripts/check-images.ps1` | All three Compose images built. Verified non-root users, health probes, read-only filesystems, dropped capabilities, no privilege escalation and loopback port restrictions. No registry publication. |
+| Isolated Linux database check | Initialized a memory-backed SCRAM cluster inside the PostgreSQL image, started it with the Linux smoke options, connected over loopback, read a constant and stopped the isolated process. |
+| Pre-publication review | Reviewed historical paths, additions, commit metadata and sensitive patterns without logging values. The history contains one configured author and committer identity. Apparent address and path matches were Java annotations and API routes. The existing history is preserved. |
+
+## Authorization and boundaries
+
+The owner approved one private main push and CI verification at ₹0 and confirmed paid usage is blocked by the absence of a valid payment method. The existing Git credential entry did not establish repository availability. After official browser sign-in, GitHub CLI verified the expected personal account and returned 404 for the requested name. Created an empty private repository, confirmed private visibility and Actions availability through the API and confirmed no refs using the authenticated Git transport. Connected origin over HTTPS. No credentials were put in the URL. No public visibility, licenses, paid services, system installation, cloud deployment or Git history changes are included. The [billing and workflow policy](docs/CI.md#access-and-cost-controls) documents the current free allowances. Inspect the actual hosted run before treating the gate as verified. Future hosting providers require separate approval.
+
+## Final pre-push checks
+
+- Refreshed both public advisory archives via `scripts/prepare-checks.ps1`. Verified 7,365 Maven entries and 234,601 npm entries. The subsequent `scripts/regression.ps1` run with the approved offline model passed 60 Java tests, 64 frontend tests and 11 browser journeys. Coverage matched the fixture run. The refreshed audit returned zero matches for all 181 Maven and 341 npm versions.
+- Parsed all 12 PowerShell scripts and repeated workflow lint, 18 policy cases, local documentation link checks and `git diff --cached --check`. Gitleaks passed the local history, index and working tree. No private paths, credentials or user documents were identified for publication.
+- The first push is limited to the reviewed main branch. No remote tags or provider integrations are required. Check the hosted jobs for this exact revision in Actions before relying on the release output.

@@ -2,8 +2,14 @@
 $ErrorActionPreference='Stop'
 $PSNativeCommandUseErrorActionPreference=$false
 $root=Split-Path $PSScriptRoot
-$scanner=Join-Path $root '.local/checks/gitleaks/gitleaks.exe'
-if ((Get-FileHash $scanner).Hash -ne '17157E2EE8B76FC8B1D8BEE607A250E34B8A8023C8BC81822D4B5EE4D78FCB7C') { throw 'Gitleaks verification failed' }
+if ($IsWindows) {
+    $scanner=Join-Path $root '.local/checks/gitleaks/gitleaks.exe'
+    $digest='17157E2EE8B76FC8B1D8BEE607A250E34B8A8023C8BC81822D4B5EE4D78FCB7C'
+} else {
+    $scanner=Join-Path $root '.local/checks/gitleaks/gitleaks'
+    $digest='88F91962AA2F93AC6AB281D553B9E125F5197BBBCE38F9F2437F7299C32E5509'
+}
+if ((Get-FileHash $scanner).Hash -ne $digest) { throw 'Gitleaks verification failed' }
 if ($env:GITLEAKS_CONFIG -or $env:GITLEAKS_CONFIG_TOML -or (Test-Path "$root/.gitleaks.toml") -or (Test-Path "$root/.gitleaksignore")) {
     throw 'Review Gitleaks configuration before changing the default rules.'
 }

@@ -70,3 +70,9 @@ Use [the local launcher](docs/DOCKER.md) with synthetic data. HTTP and developme
 Keep all three volumes private. The key volume contains a plaintext database password with restricted file permissions. The API reads it through a read-only mount. Nginx receives no volume. Do not share volume contents, codes, browser sessions, authenticated request traces or full container diagnostics. Use the clipboard helper only on a trusted machine with clipboard sharing and history disabled. Request new codes after a restart. Do not publish this stack directly to a network.
 
 The live server returns an empty 403 directly for missing CSRF tokens. Forwarding a denial to the protected error route previously replaced the status with 401. Keep that route private and test both the live server and Nginx.
+
+## GitHub Actions
+
+Use [the CI policy](docs/CI.md) for changes to main. The workflow uses a read-only token, immutable action references and checkouts without persisted credentials. It supplies the GitHub token to the main-ref API call only in the release job. Application tests receive no provider secrets. Keep caches limited to package downloads. Avoid uploading logs, generated reports, databases, document fixtures or request traces. Review runner output privately if a check fails.
+
+A private repository still shares author and committer metadata with readers. Review all reachable history and file paths before publication. Use official authentication and a credential manager. Never embed a token in a URL or report. Recheck visibility, the target account, the intended commit and paid-usage restrictions before remote operations. Future provider auto-deploys must stay disabled until an approved deployment consumes the verified SHA.

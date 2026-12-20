@@ -5,7 +5,9 @@ $PSNativeCommandUseErrorActionPreference = $true
 $root = Split-Path $PSScriptRoot
 $work = Join-Path $root "backend/target/check-$([guid]::NewGuid())"
 New-Item -ItemType Directory $work | Out-Null
-$env:Path = "$PgBin;$env:Path"
+if ($IsLinux -and !$PSBoundParameters.ContainsKey('PgBin')) { $PgBin=pg_config --bindir }
+$env:PATH = $PgBin + [IO.Path]::PathSeparator + $env:PATH
+$npm = $IsWindows ? 'npm.cmd' : 'npm'
 $env:PGPASSWORD = [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
 $env:DB_PASSWORD = $env:PGPASSWORD
 $env:DB_USER = 'check_user'
@@ -24,14 +26,17 @@ try {
     $env:PGPASSWORD | Set-Content "$work/password" -Encoding ascii
     initdb -D "$work/data" -U check_user --locale=C -E UTF8 --auth=scram-sha-256 --pwfile="$work/password" | Out-Null
     Remove-Item -LiteralPath "$work/password"
-    pg_ctl -D "$work/data" -l "$work/database.log" -o "-p 15432 -h 127.0.0.1" -w start
+    $options = '-p 15432 -h 127.0.0.1'
+    if ($IsLinux) { $options += ' -c unix_socket_directories=' }
+    pg_ctl -D "$work/data" -l "$work/database.log" -o $options -w start
     $pgStarted = $true
     if (!$IntegrationOnly) {
         $env:CAREEROS_SMOKE_ADMIN = [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(24))
     }
-    mvn.cmd -B -ntp -f "$root/backend/pom.xml" "-Dtest=*IT" test jacoco:report *> "$work/integration.log"
+    mvn -B -ntp -f "$root/backend/pom.xml" "-Dtest=*IT" test jacoco:report *> "$work/integration.log"
     if ($IntegrationOnly) { return }
-    $api = Start-Process java -ArgumentList "-jar `"$jar`"" -WindowStyle Hidden -PassThru -RedirectStandardOutput "$work/api.log" -RedirectStandardError "$work/error.log"
+    $window = $IsWindows ? @{WindowStyle='Hidden'} : @{}
+    $api = Start-Process java @window -ArgumentList "-jar `"$jar`"" -PassThru -RedirectStandardOutput "$work/api.log" -RedirectStandardError "$work/error.log"
     $ready = $false
     for ($i=0; $i -lt 90; $i++) {
         if ($api.HasExited) { break }
@@ -65,7 +70,7 @@ try {
     if ($denied.StatusCode -ne 403 -or $denied.RawContentLength -ne 0) { throw 'Incorrect CSRF denial' }
     psql -X -v ON_ERROR_STOP=1 -h 127.0.0.1 -p 15432 -U check_user -d postgres -f "$PSScriptRoot/check.sql"
     Remove-Item Env:PGPASSWORD, Env:DB_PASSWORD
-    npm.cmd run e2e
+    & $npm run e2e
 } finally {
     $env:CAREEROS_SMOKE_ADMIN = $null
     if ($api -and !$api.HasExited) { $api.Kill(); $api.WaitForExit() }

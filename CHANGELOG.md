@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.11.0 · 2026-12-20
+
+- Added [GitHub Actions CI](docs/CI.md) with pinned actions, dependency caching, bounded jobs, required regression and image checks, and a release gate tied to the tested main commit.
+- Made the regression and audit tools work across Windows and the Linux runner. Added a test-only loopback chat responder for CI. The existing offline model path remains available.
+- Added workflow lint, negative release-policy cases and runtime image inspection. No hosting provider or deployment credential is configured.
+
 ## 0.10.0 · 2026-12-19
 
 - Added non-root Compose services for Nginx, Java 21 and PostgreSQL 18 with pgvector. Three named volumes keep database state, an automatically generated key and private uploads.

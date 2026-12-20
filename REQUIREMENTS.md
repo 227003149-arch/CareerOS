@@ -2,6 +2,10 @@
 
 Acceptance tests and delivery boundaries are in docs/ACCEPTANCE.md. This specification covers both releases. See ROADMAP.md for current delivery status.
 
+### M11 scope
+
+Implement sections 15 and 16. Use a private GitHub repository only within the approved owner and first-push scope. Verify history, credentials, personal data and zero-spend protections before sending code. Require the [CI gates](docs/CI.md) for application, browser, security, coverage and image builds. Only a current, fully tested main revision can qualify for a later provider deployment. Preserve local offline verification. No public release, license or hosting provider is included.
+
 ### Local M10 scope
 
 Implement section 14 with a [local Compose stack](docs/DOCKER.md). Build the Java 21 API and React SPA in stages. Run the API, web server and PostgreSQL with pgvector as non-root users. Verify readiness, loopback access, migration integrity and private storage across complete container replacement. Preserve volumes and keep development secrets out of source and images.

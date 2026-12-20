@@ -5,8 +5,14 @@ $PSNativeCommandUseErrorActionPreference=$false
 $root=Split-Path $PSScriptRoot
 $cache=Join-Path $root '.local/checks'
 $target=Join-Path $root 'backend/target'
-$scanner=Join-Path $cache 'osv-scanner.exe'
-if ((Get-FileHash $scanner).Hash -ne 'ab2fb619a98d3288f99d275e4076054abf70d0acdc79b27a88c083533d2aed47') { throw 'OSV-Scanner verification failed' }
+if ($IsWindows) {
+    $scanner=Join-Path $cache 'osv-scanner.exe'
+    $digest='ab2fb619a98d3288f99d275e4076054abf70d0acdc79b27a88c083533d2aed47'
+} else {
+    $scanner=Join-Path $cache 'osv-scanner'
+    $digest='8ef2f8645e489d8801cfa658c6e7baca2a51e8972170a09e80bedd4ccb768494'
+}
+if ((Get-FileHash $scanner).Hash -ne $digest) { throw 'OSV-Scanner verification failed' }
 foreach ($ecosystem in 'Maven','npm') {
     $snapshot=Get-Item "$cache/osv-scalibr/$ecosystem/all.zip"
     if ($snapshot.LastWriteTimeUtc -lt [DateTime]::UtcNow.AddDays(-3)) { throw "Refresh $ecosystem advisories with prepare-checks.ps1" }

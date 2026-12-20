@@ -11,7 +11,9 @@
 - [x] M8 · [Security review and cross-module isolation](docs/ISOLATION.md), session protection, private exports, Flyway V9 and local regression checks.
 - [x] M9 · [Full regression, coverage gates, dependency and secret checks](docs/REGRESSION.md). The approved Spring Boot 4, Spring Framework 7 and JUnit 6 migration passed the [local checks](REPORT.md).
 - [x] M10 · [Non-root Compose services, pgvector and persistent storage](docs/DOCKER.md). Verified the synthetic application, session, résumé bytes and vector search across replacement of all three containers.
-- [ ] M11 · Next up — GitHub repository and gated CI, pending authorization.
+- [x] M11 · [GitHub Actions workflow, release policy and local verification tools](docs/CI.md).
+- [x] M11 · Connect the authorized private GitHub repository and verify its visibility.
+- [ ] M11 · Confirm hosted checks for the reviewed main commit. See [verification evidence](REPORT.md).
 - [ ] M12 · Approved free services after terms, privacy and quota checks.
 - [ ] M13 · Authorized deployment and live journey verification.
 - [ ] M14 · Regression, operational runbooks and final delivery.

@@ -1,0 +1,95 @@
+name: CareerOS CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: careeros-ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  regression:
+    name: Regression and security
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Validate workflow and exercise release policy
+        shell: pwsh
+        run: ./scripts/test-ci.ps1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+          overwrite-settings: false
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Prepare verified scanners and fresh public advisory snapshots
+        shell: pwsh
+        run: ./scripts/prepare-checks.ps1
+      - name: Check history, build, lint, test, exercise PostgreSQL and Chrome, enforce coverage and audit dependencies
+        shell: pwsh
+        env:
+          BROWSER_CHANNEL: chrome
+        run: ./scripts/regression.ps1 -Fixture -FetchDependencies
+
+  images:
+    name: Compose image builds
+    needs: regression
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build and inspect all three runtime images
+        shell: pwsh
+        run: ./scripts/check-images.ps1
+
+  release:
+    name: Verify release commit
+    needs: [regression, images]
+    if: success() && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      verified_sha: ${{ steps.gate.outputs.verified_sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Read current main commit
+        id: head
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          [[ "$sha" =~ ^[0-9a-f]{40}$ ]]
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+      - name: Confirm both jobs passed for the current main commit
+        id: gate
+        shell: pwsh
+        env:
+          REGRESSION_RESULT: ${{ needs.regression.result }}
+          IMAGE_RESULT: ${{ needs.images.result }}
+          CURRENT_MAIN: ${{ steps.head.outputs.sha }}
+        run: |
+          $verified = ./scripts/release-gate.ps1 -Event $env:GITHUB_EVENT_NAME -Ref $env:GITHUB_REF `
+            -Regression $env:REGRESSION_RESULT -Images $env:IMAGE_RESULT `
+            -Tested $env:GITHUB_SHA -Current $env:CURRENT_MAIN -Checkout (git rev-parse HEAD)
+          "verified_sha=$verified" >> $env:GITHUB_OUTPUT

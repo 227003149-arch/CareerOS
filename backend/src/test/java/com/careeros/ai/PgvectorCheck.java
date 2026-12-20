@@ -29,8 +29,14 @@ class PgvectorCheck {
         DockerImageName.parse("pgvector/pgvector:0.8.2-pg18").asCompatibleSubstituteFor("postgres"))
         .withPassword(UUID.randomUUID().toString());
 
+    private static ChatFixture fixture;
+
     @DynamicPropertySource
-    static void configure(DynamicPropertyRegistry settings) {
+    static void configure(DynamicPropertyRegistry settings) throws java.io.IOException {
+        if ("true".equals(System.getenv("CAREEROS_CI_FIXTURE"))) {
+            fixture = new ChatFixture();
+            settings.add("CAREEROS_LOCAL_KEY", () -> fixture.key);
+        }
         POSTGRES.start();
         var dataSource=new org.springframework.jdbc.datasource.DriverManagerDataSource(
             POSTGRES.getJdbcUrl(),POSTGRES.getUsername(),POSTGRES.getPassword());
@@ -52,7 +58,10 @@ class PgvectorCheck {
         settings.add("spring.datasource.password",POSTGRES::getPassword);
     }
 
-    @AfterAll static void stop() { POSTGRES.stop(); }
+    @AfterAll static void stop() {
+        if (fixture != null) fixture.close();
+        POSTGRES.stop();
+    }
 
     @Autowired JdbcTemplate db;
 
@@ -80,13 +89,14 @@ class PgvectorCheck {
             .redirectOutput(target.resolve("vector-browser.log").toFile());
         builder.environment().put("API_TARGET","http://127.0.0.1:"+port);
         builder.environment().put("CAREEROS_OUTBOX",target.resolve("vector-test-outbox").toString());
-        if (builder.environment().remove("CAREEROS_LOCAL_KEY")!=null) builder.environment().put("CAREEROS_MODEL_TEST","true");
+        if (builder.environment().remove("CAREEROS_LOCAL_KEY")!=null || fixture!=null) builder.environment().put("CAREEROS_MODEL_TEST","true");
         builder.environment().put("CAREEROS_VECTOR_TEST","true");
         builder.environment().put("CAREEROS_SCREENSHOTS",target.resolve("vector-playwright").toString());
         var browser=builder.start();
         try {
             assertThat(browser.waitFor(600,TimeUnit.SECONDS)).isTrue();
             assertThat(browser.exitValue()).as("See target/vector-browser.log").isZero();
+            if (fixture!=null) assertThat(fixture.calls.get()).as("CI model requests").isGreaterThanOrEqualTo(6);
         } finally {
             if (browser.isAlive()) browser.destroyForcibly();
         }

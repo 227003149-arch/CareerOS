@@ -79,3 +79,10 @@ Start at backend/pom.xml and compare its managed versions with the generated inv
 2. Compare the database health probe with a TCP connection test. Explain which one detects a missing extension or mismatched key.
 3. Follow [the replacement check](../frontend/tests/compose.js). Explain how changing all three container IDs while retrieving the original PDF and passages demonstrates persistence. Why do old download URLs and access tokens fail even though the refresh session still works?
 4. Compare the local and container runs. Identify the process that can read the private inbox and the one that serves static files.
+
+## M11 · Trace a release candidate
+
+1. Read [the workflow](../.github/workflows/ci.yml). Draw the job dependencies for a pull request and for a push to main. Which steps can read the GitHub token?
+2. Compare the localhost chat fixture with the offline model. Explain why CI exercises the HTTP contract and evidence checks but cannot assess model quality.
+3. Run [the policy tests](../scripts/test-ci.ps1). Trace what happens when a build succeeds but another commit reaches main before the release check.
+4. Compare [the required jobs and billing controls](CI.md) with branch protection. Explain why an alert alone cannot guarantee zero spend.

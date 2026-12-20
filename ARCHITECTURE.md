@@ -98,3 +98,9 @@ The [regression runner](docs/REGRESSION.md) separates tooling from the applicati
 The [Compose configuration](docker-compose.yml) runs three non-root Linux services. Nginx serves the compiled React app and forwards versioned requests and the health probe to Spring on the web bridge. A second bridge connects only Spring and PostgreSQL. The Windows host can reach the web and database ports on loopback. Nginx resolves the backend through Docker DNS and discards forwarded client addresses. The API rate limiter sees one proxy address in this local setup.
 
 On first initialization PostgreSQL creates the vector extension and a login for Flyway and application queries. A separate volume carries that login's password to Spring's config tree. The database probe authenticates with the same role and checks the extension. The API starts after that probe, runs Flyway and validates the schema. Nginx starts after the API is healthy. Its probe checks the SPA and proxied health route. [Storage and verification](docs/DOCKER.md) describe which state survives replacement.
+
+## M11 · Continuous integration and release gate
+
+[CareerOS CI](.github/workflows/ci.yml) uses disposable standard Linux runners. A full checkout supports the history scan. Maven and npm caches are keyed by the corresponding dependency manifests. The same PowerShell entry points drive local and hosted tests. The test source tree supplies an authenticated loopback chat fixture. The deployed API does not include that class. Vector retrieval still uses a real PostgreSQL container.
+
+A successful regression permits the image build job. A separate main-only job checks the live ref against the revision tested and checked out for this run. Its verified SHA is the [handoff to a future deployment job](docs/CI.md#release-handoff). No deployment provider is connected. Pull requests receive no release output.
