@@ -47,6 +47,13 @@ jobs:
         env:
           BROWSER_CHANNEL: chrome
         run: ./scripts/regression.ps1 -Fixture -FetchDependencies
+      - name: Verify the static demo package without provider access
+        shell: pwsh
+        run: |
+          npm --prefix frontend run build -- --mode demo
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $bundle = ./scripts/cloud/site.ps1 -Origin https://careeros-check.onrender.com
+          if ($bundle.Count -lt 4) { throw 'Missing demo assets' }
 
   images:
     name: Compose image builds

@@ -3,9 +3,9 @@ import { ArrowUpRight, RefreshCw, CircleCheck, CircleAlert, LoaderCircle } from 
 import { checkHealth } from '../services/health'
 
 const states = {
-  pending: [LoaderCircle, 'Checking connection', 'Waiting for the CareerOS API to respond.'],
+  pending: [LoaderCircle, 'Checking connection', import.meta.env.MODE==='demo'?'The free server can take about a minute to wake up.':'Waiting for the CareerOS API to respond.'],
   online: [CircleCheck, 'Workspace online', 'The API and its database health check passed.'],
-  offline: [CircleAlert, 'Connection unavailable', 'Check that the API and PostgreSQL are running, then try again.'],
+  offline: [CircleAlert, 'Connection unavailable', import.meta.env.MODE==='demo'?'The server may still be starting. Wait a minute and check again.':'Check that the API and PostgreSQL are running, then try again.'],
 }
 
 export default function Status() {

@@ -432,3 +432,9 @@ The final `pwsh -NoProfile -File scripts/regression.ps1` run passed all gates. I
 ## M12 outcome
 
 Complete within the approved scope of Supabase Free, offline AI and Brevo sandbox validation. No real email was sent, no paid service was activated and no new remote Git operation or application deployment was performed. Revoke temporary setup credentials in their respective dashboards after use. The next milestone requires separate hosting authorization and a review of current free limits. Live email delivery requires its own approval, implementation and testing.
+
+# Milestone 13 · Personal demo deployment · 20 December 2026
+
+The owner authorized reviewed private GitHub pushes and CI with paid usage blocked, one Render Free Docker web service in Singapore with no payment method, Vercel Hobby for personal non-commercial use, and synthetic checks against the dedicated Supabase project. No live mail, billing change or external generation is included.
+
+The private repository and base commit matched the local tracking branch. The first release candidate adds Vite demo mode, a longer wake-up window, a port-aware Docker probe and static packaging for same-origin routing. Ran frontend lint, all 65 UI tests, the Vite demo build, package validation, a rejected off-domain API destination and the local workflow checks. These passed. Deployment remains conditional on hosted CI for the exact release commit and successful live verification.

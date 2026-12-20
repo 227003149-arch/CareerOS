@@ -14,5 +14,5 @@ COPY --from=build --chmod=0444 /app.jar ./careeros.jar
 USER 10001:10001
 EXPOSE 8080
 HEALTHCHECK --interval=10s --timeout=5s --start-period=100s --retries=6 \
-    CMD curl --fail --silent --max-time 4 http://127.0.0.1:8080/actuator/health > /dev/null || exit 1
+    CMD curl --fail --silent --max-time 4 http://127.0.0.1:${PORT:-8080}/actuator/health > /dev/null || exit 1
 ENTRYPOINT ["java","-XX:MaxRAMPercentage=65","-Duser.home=/tmp","-Djava.awt.headless=true","-jar","careeros.jar"]

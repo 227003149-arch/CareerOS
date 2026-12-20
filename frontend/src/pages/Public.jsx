@@ -11,14 +11,17 @@ const pages = {
   missing:['Page not found','We couldn’t find this page. Check the address or return home.'],
 }
 
+const demo=import.meta.env.MODE==='demo'
+const start=demo?'/status':'/register'
+
 export default function Public({page}) {
   const [title,...paragraphs]=pages[page] || []
   return <div className="public">
     <header className="row"><Brand/>
       <nav className="group desktop-links"><Link to="/#features">Features</Link><Link to="/privacy">Privacy</Link></nav>
-      <div className="group"><Theme/><Link to="/login">Sign in</Link><Link className="btn desktop-links" to="/register">Get started</Link>
+      <div className="group"><Theme/><Link to="/login">Sign in</Link><Link className="btn desktop-links" to={start}>{demo?'System status':'Get started'}</Link>
         <details className="mobile-nav"><summary aria-label="Navigation"><Menu/></summary>
-          <div className="popover"><Link to="/register">Create account</Link><Link to="/privacy">Privacy</Link><Link to="/terms">Terms</Link></div>
+          <div className="popover"><Link to={start}>{demo?'System status':'Create account'}</Link><Link to="/privacy">Privacy</Link><Link to="/terms">Terms</Link></div>
         </details>
       </div>
     </header>
@@ -29,7 +32,8 @@ export default function Public({page}) {
         <div>
           <h1>Your job search,<br/><em>in one place.</em></h1>
           <p>Track every application, prepare for interviews and build the skills you need for your next role.</p>
-          <div className="group"><Link className="btn" to="/register">Create account <ArrowRight/></Link><Link to="/login">Sign in</Link></div>
+          {demo && <p>Personal demo · Access is limited to test accounts. Please use sample data only.</p>}
+          <div className="group"><Link className="btn" to={demo?'/login':start}>{demo?'Sign in':'Create account'} <ArrowRight/></Link><Link to={demo?'/status':'/login'}>{demo?'System status':'Sign in'}</Link></div>
         </div>
         <img src="/summit.svg" alt="A winding mountain trail leading to a flag at sunrise"/>
       </section>

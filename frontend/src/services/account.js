@@ -1,6 +1,6 @@
 import axios from 'axios'
 
-const http = axios.create({ baseURL: '/api/v1', timeout: 15000 })
+const http = axios.create({ baseURL: '/api/v1', timeout: import.meta.env.MODE==='demo'?90000:15000 })
 let access
 let renewal
 let epoch=0

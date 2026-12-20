@@ -22,6 +22,7 @@ export default function Auth({ mode }) {
   const navigate = useNavigate()
   const location = useLocation()
   const login = mode === 'login'
+  const demo = import.meta.env.MODE === 'demo'
   async function send(data) {
     setError('')
     try {
@@ -40,10 +41,11 @@ export default function Auth({ mode }) {
         </div>
       </aside>
       <section className="p-7 sm:p-10">
-        <h1>{title}</h1>
+        <h1>{demo && !login ? 'Email services unavailable' : title}</h1>
+        {demo && <p className="hint">This demo is for existing test accounts only. Registration and password recovery are disabled. The server may take a minute to wake up.</p>}
         {location.state && <p role="status">{location.state}</p>}
-        {!login && <p className="hint">This preview sends no real email. Use the private development inbox for one-time codes. Codes expire after 20 minutes.</p>}
-        <form onSubmit={handleSubmit(send)}>
+        {!demo && !login && <p className="hint">This preview sends no real email. Use the private development inbox for one-time codes. Codes expire after 20 minutes.</p>}
+        {(!demo || login) && <form onSubmit={handleSubmit(send)}>
           {fields.map(key => <label key={key}>{labels[key]}
             <input {...register(key)} required type={key === 'password' || key === 'email' ? key : 'text'}
               autoComplete={key === 'password' ? (login ? 'current-password' : 'new-password') : key === 'code' ? 'one-time-code' : key === 'email' ? 'email' : 'name'}
@@ -53,11 +55,11 @@ export default function Auth({ mode }) {
           </label>)}
           {error && <p role="alert">{error}</p>}
           <button disabled={isSubmitting}>{action} <ArrowRight size={16}/></button>
-        </form>
+        </form>}
         <nav className="mt-6 flex flex-wrap justify-between gap-4">
-          {login ? <><Link to="/register">Create account</Link><Link to="/forgot">Forgot password?</Link></> : <Link to="/login">Back to sign in</Link>}
-          {mode === 'verify' && <Link to="/resend">Request another code</Link>}
-          {login && <Link to="/verify">Verify email</Link>}
+          {login ? !demo && <><Link to="/register">Create account</Link><Link to="/forgot">Forgot password?</Link></> : <Link to="/login">Back to sign in</Link>}
+          {!demo && mode === 'verify' && <Link to="/resend">Request another code</Link>}
+          {!demo && login && <Link to="/verify">Verify email</Link>}
           <Link to="/">Home</Link><Link to="/status">System status</Link>
         </nav>
       </section>
