@@ -143,7 +143,7 @@ export default function Coach() {
       {Object.hasOwn(tools,tool)?<Tool key={tool} kind={tool} settings={s}/>:<Link to="/coach/REVIEW">Choose a coaching tool</Link>}
     </> : <section className="paper stack">
       <h2>Choose whether to process your data locally</h2>
-      <p>These tools use your selected documents and private workspace records. They save reports, answers and conversations locally. Grant permission in Settings to continue.</p>
+      <p>These tools use your selected documents and private workspace records. They save reports, answers and conversations in the application database. Grant permission in Settings to continue.</p>
       <Link to="/settings">Review consent</Link>
     </section>}</Load>
   </main>

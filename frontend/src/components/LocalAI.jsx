@@ -15,7 +15,7 @@ export function AISettings() {
   return <section className="paper stack">
     <h2>AI &amp; local search</h2>
     <Load query={query}>{settings => <>
-      <p>Local processing uses selected PDFs and workspace records. It stores search excerpts, vectors, coaching reports, interview answers, roadmaps and chats locally. Revoking consent deletes them. Nothing goes to an external model.</p>
+      <p>Local processing uses selected PDFs and workspace records. The application database stores search excerpts, vectors, coaching reports, interview answers, roadmaps and chats. In cloud mode this database is on Supabase. Revoking consent deletes them. Nothing goes to an external model.</p>
       <p>{settings.generationAvailable?'Local language model configured':'Language model off · Rules and evidence available'}</p>
       {settings.localConsent && <Link to="/coach/REVIEW">Open career coach</Link>}
       {!settings.vectorAvailable && <p>Vector storage is unavailable on this server. You can still set your consent preference.</p>}
@@ -63,7 +63,7 @@ export function ResumeSearch({doc, close}) {
         <p>{s.vectorAvailable ? 'Allow local processing before indexing a résumé.' : 'Vector storage is unavailable on this server.'}</p>
         <Link to="/settings">Review AI settings</Link>
       </> : <>
-        <p>Index this version first, then search for matching words. The index stores excerpts locally. Use sample PDFs with up to 32 KiB of text.</p>
+        <p>Index this version first, then search for matching words. The index stores excerpts in your private workspace. Use sample PDFs with up to 32 KiB of text.</p>
         <div className="group">
           <button className="btn secondary" disabled={busy} onClick={()=>request('index')}>Index this version</button>
           <button className="danger" disabled={busy} onClick={()=>{

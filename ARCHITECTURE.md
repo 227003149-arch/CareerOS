@@ -67,7 +67,15 @@ AiPolicy uses a short transaction and owner lock to count and reserve attempts. 
 
 ## Delivery design
 
-Vite build → static host with SPA fallback and API forwarding → Spring service → pooled TLS PostgreSQL. Private objects use short-lived signed links. Vercel, Render and Supabase are candidates pending approval and verification of free terms. A sleeping service can delay reminders. Queue idempotent work and reconcile missed deadlines on wake. Separate production secrets, require CI before promotion and retain the prior app build with backward-compatible migrations. No remote infrastructure provisioned.
+The planned deployment routes a Vite build through a static host with SPA fallback and API forwarding to Spring. Hosting requires separate approval. A sleeping service can delay reminders. Queue idempotent work and reconcile missed deadlines on wake. Separate production secrets, require CI before promotion and retain the prior app build with backward-compatible migrations.
+
+## M12 service boundaries
+
+The [cloud profile](docs/CLOUD.md) uses a dedicated Supabase Free project in Mumbai. PostgreSQL connects through a TLS-verified shared session pooler with three application connections. The restricted login owns application objects in the careeros schema. pgvector resides in extensions. The cloud-only Flyway V10 row serializes storage reservations and tracks transfers across restarts.
+
+Spring checks ownership and issues two-minute signed application links. The Storage adapter alone holds the server key. It accepts only the configured private PDF bucket, opaque object names and bounded downloads. The UI requests separate consent for each upload. Deletes follow the committed database queue. Rollback attempts compensation and queues failed deletions. Reconciliation is required after ambiguous network failures.
+
+Embeddings run within Java. The approved chat model runs only in local mode. Cloud mode stores consented search data in the private PostgreSQL schema and keeps external generation disabled. Brevo validation is a separate operator action using synthetic sandbox payloads. The application has no live mail transport.
 
 ## M6 · Career coach
 

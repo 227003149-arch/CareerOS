@@ -42,7 +42,7 @@ export default function Auth({ mode }) {
       <section className="p-7 sm:p-10">
         <h1>{title}</h1>
         {location.state && <p role="status">{location.state}</p>}
-        {!login && <p className="hint">Email delivery is unconfigured. In local development, open the newest matching .code file under <code>.careeros/outbox</code>. Codes expire after 20 minutes.</p>}
+        {!login && <p className="hint">This preview sends no real email. Use the private development inbox for one-time codes. Codes expire after 20 minutes.</p>}
         <form onSubmit={handleSubmit(send)}>
           {fields.map(key => <label key={key}>{labels[key]}
             <input {...register(key)} required type={key === 'password' || key === 'email' ? key : 'text'}

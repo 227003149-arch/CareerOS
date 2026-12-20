@@ -20,7 +20,7 @@ class ResumeService {
     record ResumeView(UUID id, UUID seriesId, int version, String name, boolean isDefault, int sizeBytes,
                 OffsetDateTime createdAt) {}
     record Rename(@NotBlank @Size(max=120) String name) {}
-    record Usage(long usedBytes, long quotaBytes) {}
+    record Usage(long usedBytes, long quotaBytes, boolean cloudStorage) {}
     record Text(String text) {}
 
     private final ResumeRepository repository;
@@ -42,10 +42,11 @@ class ResumeService {
 
     ResumeView get(UUID user, UUID id) { return repository.get(user,id); }
 
-    Usage usage(UUID user) { return new Usage(repository.usage(user),quota); }
+    Usage usage(UUID user) { return new Usage(repository.usage(user),quota,files.remote()); }
 
     @Transactional
-    ResumeView upload(UUID user, String name, UUID series, boolean makeDefault, MultipartFile file) {
+    ResumeView upload(UUID user, String name, UUID series, boolean makeDefault, MultipartFile file, boolean storageConsent) {
+        if (files.remote() && !storageConsent) throw Workspace.invalid("Confirm private cloud storage before uploading.");
         if (name.isBlank() || name.length()>120) throw Workspace.invalid("Provide a name of at most 120 characters.");
         if (file.getSize()>MAX_BYTES)
             throw new ResponseStatusException(PAYLOAD_TOO_LARGE,"PDF exceeds 2 MiB.");

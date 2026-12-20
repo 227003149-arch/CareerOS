@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.12.0 · 2026-12-20
+
+- Added a [cloud profile](docs/CLOUD.md) for restricted Supabase PostgreSQL and private PDF storage. Added a cloud-only V10 migration for the shared read budget. Local and Compose profiles retain their migration paths.
+- Added per-upload cloud consent, private storage limits, rollback and cleanup checks, cloud probes and a sandbox-only Brevo check. Kept AI generation on the offline model.
+- Raised regression completeness minimums to 65 Java tests and 65 frontend tests.
+
 ## 0.11.0 · 2026-12-20
 
 - Added [GitHub Actions CI](docs/CI.md) with pinned actions, dependency caching, bounded jobs, required regression and image checks, and a release gate tied to the tested main commit.

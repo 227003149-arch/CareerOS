@@ -2,6 +2,10 @@
 
 Acceptance tests and delivery boundaries are in docs/ACCEPTANCE.md. This specification covers both releases. See ROADMAP.md for current delivery status.
 
+### M12 scope
+
+Prepare Supabase Free in Mumbai, restricted PostgreSQL over verified TLS, pgvector, Flyway and private résumé storage with per-upload consent. Keep generation on the approved offline model. Brevo may validate only simulated transactional messages. Never send a real message, publish an app or activate billing. Distinguish local evidence from [provider verification](docs/CLOUD.md).
+
 ### M11 scope
 
 Implement sections 15 and 16. Use a private GitHub repository only within the approved owner and first-push scope. Verify history, credentials, personal data and zero-spend protections before sending code. Require the [CI gates](docs/CI.md) for application, browser, security, coverage and image builds. Only a current, fully tested main revision can qualify for a later provider deployment. Preserve local offline verification. No public release, license or hosting provider is included.

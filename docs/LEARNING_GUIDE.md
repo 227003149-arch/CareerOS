@@ -86,3 +86,10 @@ Start at backend/pom.xml and compare its managed versions with the generated inv
 2. Compare the localhost chat fixture with the offline model. Explain why CI exercises the HTTP contract and evidence checks but cannot assess model quality.
 3. Run [the policy tests](../scripts/test-ci.ps1). Trace what happens when a build succeeds but another commit reaches main before the release check.
 4. Compare [the required jobs and billing controls](CI.md) with branch protection. Explain why an alert alone cannot guarantee zero spend.
+
+## M12 · Follow a private document
+
+1. Read the [cloud guide](CLOUD.md). Trace the authenticated upload through the consent check, PDF validation, PostgreSQL quota check and private bucket request. Which component has the project-wide key?
+2. Compare the restricted role in [bootstrap.sql](../scripts/cloud/bootstrap.sql) with the application requirements. Explain why a session pooler and TLS hostname checks matter during migrations.
+3. Read [the isolated database scenario](../backend/src/test/java/com/careeros/resume/CloudSchemaScenario.java). Trace a failed deletion and the next retry. Explain how a lost response after a successful upload can still leave an orphan.
+4. Run `pwsh -NoProfile -File scripts/check-brevo.ps1 -Simulate`. Compare a local simulation, provider sandbox acceptance and actual inbox delivery. Which checks can run without an account?

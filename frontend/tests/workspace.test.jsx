@@ -665,3 +665,20 @@ it('confirms moderation, filters accounts and reads audit events',async ()=>{
   click('Audit')
   await see('Actor u · Target p')
 })
+
+it('asks for explicit cloud storage permission on upload and each new version',async ()=>{
+  data['/resumes/usage'].cloudStorage=true
+  show(<Resumes/>)
+  await see('Design')
+  for (const action of ['Upload résumé','New version']) {
+    click(action)
+    const consent=await screen.findByRole('checkbox',{name:/agree to store this PDF/})
+    expect(consent.checked).toBe(false)
+    expect(consent.required).toBe(true)
+    expect(consent.name).toBe('storageConsent')
+    expect(consent.checkValidity()).toBe(false)
+    fireEvent.click(consent)
+    expect(consent.checkValidity()).toBe(true)
+    click('Close')
+  }
+})

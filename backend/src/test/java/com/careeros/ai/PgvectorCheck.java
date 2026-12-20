@@ -65,6 +65,10 @@ class PgvectorCheck {
 
     @Autowired JdbcTemplate db;
 
+    @Test void cloudRoleMigratesAndHandlesPrivateStorage() throws Exception {
+        com.careeros.resume.CloudSchemaScenario.verify();
+    }
+
     @Test void existingBookmarksRetainCorrectOwnershipAfterUpgrade() {
         assertThat(db.queryForList("""
             select s.shared from saved_jobs s join users u on u.id=s.user_id

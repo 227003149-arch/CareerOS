@@ -17,9 +17,9 @@ $expected=Get-ChildItem "$root/backend/src/test/java" -Recurse -File | Where-Obj
 foreach ($file in $expected) {
     if (!($tests.Name -like "*.$($file.BaseName).xml")) { throw "Missing Java suite $($file.BaseName)" }
 }
-if ($java -lt 60) { throw 'Incomplete Java regression' }
+if ($java -lt 65) { throw 'Incomplete Java regression' }
 $ui=Get-Content "$target/vitest.json" -Raw | ConvertFrom-Json -Depth 100
-if (!$ui.success -or $ui.numPassedTests -lt 64 -or $ui.numPassedTests -ne $ui.numTotalTests) { throw 'Incomplete frontend suite' }
+if (!$ui.success -or $ui.numPassedTests -lt 65 -or $ui.numPassedTests -ne $ui.numTotalTests) { throw 'Incomplete frontend suite' }
 $browser=0
 foreach ($run in 'native','vector') {
     $summary=(Get-Content "$target/$run-edge.json" -Raw | ConvertFrom-Json -Depth 100).stats

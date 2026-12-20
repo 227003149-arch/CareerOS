@@ -80,6 +80,10 @@ In another terminal run `cd frontend`, then `npm run dev`. Visit [the workspace]
 
 [CareerOS CI](.github/workflows/ci.yml) checks changes to main, including pull requests. The [CI guide](docs/CI.md) explains the controlled AI fixture, image checks, local reproduction, costs and release policy. Use `pwsh -NoProfile -File scripts/test-ci.ps1` to lint the workflow and test the policy. The release job can hand off a verified main commit. A hosting provider still needs separate approval.
 
+## Cloud services
+
+See the [cloud setup and verification guide](docs/CLOUD.md) for Supabase Free in Mumbai, the private PDF bucket, local AI and the Brevo sandbox. Local verification uses simulated providers and an isolated PostgreSQL database. Provider setup and live probes require separate authorization. See [the verification record](REPORT.md) for the current status.
+
 ## Delivery boundaries
 
 Native and Compose execution are local. Provider deployment, public visibility and project licensing require separate approval. Jobicy is the only external job provider. Before deployment, verify provider terms and approval, provision TLS and secrets, route the SPA and API through a trusted origin, run migrations and gated CI, then check health and ownership in staging. See [architecture](ARCHITECTURE.md), [security](SECURITY.md) and [verification history](REPORT.md).

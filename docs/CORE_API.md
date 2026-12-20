@@ -88,9 +88,9 @@ POST /goals requires title, category and LOW, MEDIUM or HIGH priority. With no m
 
 | Route | Behavior |
 | --- | --- |
-| POST /resumes | Multipart form containing file (application/pdf and .pdf filename), name, optional seriesId for another version and optional makeDefault. Returns 201. |
+| POST /resumes | Multipart form containing file (application/pdf and .pdf filename), name, optional seriesId for another version and optional makeDefault. Cloud mode requires explicit storageConsent=true for every upload. Returns 201. |
 | GET /resumes | Paginated. Optional seriesId filters a version stream in descending version order. |
-| GET /resumes/usage | Returns usedBytes and quotaBytes. |
+| GET /resumes/usage | Returns usedBytes, quotaBytes and cloudStorage. |
 | GET /resumes/{id} | Version metadata, including seriesId, version and isDefault. |
 | PATCH /resumes/{id} | Rename with `{"name":"Backend role"}`. |
 | PUT /resumes/{id}/default | Select exactly this version. First upload becomes default automatically. |
@@ -98,7 +98,7 @@ POST /goals requires title, category and LOW, MEDIUM or HIGH priority. With no m
 | GET /resumes/{id}/text | Extracts text locally on demand. Image-only pages may yield empty text. No OCR or AI transmission. |
 | DELETE /resumes/{id} | Removes the version, detaches applications, and promotes the newest remaining upload when needed. Deleted links fail immediately. |
 
-The local profile uses a private per-user OS folder under ~/.careeros/resumes by default. Override RESUME_DIRECTORY with an absolute path outside source control and synced folders. RESUME_QUOTA_BYTES defaults to 10485760 per CareerOS account. Individual limits are 2 MiB and 25 pages. Text extraction is capped at 100,000 characters. Storage is disabled when unconfigured. No external object storage is connected.
+The local profile uses a private per-user OS folder under ~/.careeros/resumes by default. Override RESUME_DIRECTORY with an absolute path outside source control and synced folders. RESUME_QUOTA_BYTES defaults to 10485760 per CareerOS account. Individual limits are 2 MiB and 25 pages. Text extraction is capped at 100,000 characters. Storage is disabled when unconfigured. The [cloud profile](CLOUD.md) uses a private Supabase bucket. The browser receives only an owner-bound CareerOS URL. It never sees provider credentials.
 
 ## Dashboard and notifications
 

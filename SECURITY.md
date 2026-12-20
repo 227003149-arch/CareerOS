@@ -76,3 +76,11 @@ The live server returns an empty 403 directly for missing CSRF tokens. Forwardin
 Use [the CI policy](docs/CI.md) for changes to main. The workflow uses a read-only token, immutable action references and checkouts without persisted credentials. It supplies the GitHub token to the main-ref API call only in the release job. Application tests receive no provider secrets. Keep caches limited to package downloads. Avoid uploading logs, generated reports, databases, document fixtures or request traces. Review runner output privately if a check fails.
 
 A private repository still shares author and committer metadata with readers. Review all reachable history and file paths before publication. Use official authentication and a credential manager. Never embed a token in a URL or report. Recheck visibility, the target account, the intended commit and paid-usage restrictions before remote operations. Future provider auto-deploys must stay disabled until an approved deployment consumes the verified SHA.
+
+## M12 cloud controls
+
+Use the [operator guide](docs/CLOUD.md) for the dedicated Free project. Protect the Windows account and its DPAPI state. Never print the state file, run the password SQL interactively, trace authenticated HTTP requests, expose secrets to the SPA or add provider credentials to CI. Revoke each temporary setup key after use. If a credential is exposed, stop work, notify the owner without reproducing it and arrange authorized rotation. The app must never receive the project administrator password or personal access token.
+
+The database role has schema creation privileges within careeros for migrations and cannot administer the server. Keep the schema inaccessible to client roles. Storage uses a project-wide server key with elevated privileges. Application-side ownership checks, private bucket settings, configured size and MIME limits, restricted HTTPS destinations, no redirects, transfer budgets and integrity checking all matter. A bucket must stay private even during maintenance. Do not rely on UUID secrecy.
+
+For this phase use synthetic data only. Consent for private PDF storage is separate from AI processing. Retain the local-only model boundary and sandbox-only email checks. Require separate approval before live delivery, cloud data imports, public exposure or changes to billing.

@@ -14,7 +14,9 @@
 - [x] M11 · [GitHub Actions workflow, release policy and local verification tools](docs/CI.md).
 - [x] M11 · Connect the authorized private GitHub repository and verify its visibility.
 - [x] M11 · Hosted regression, security, Compose builds and release verification passed on private main. See [verification evidence](REPORT.md#hosted-verification).
-- [ ] M12 · Next up — Review free service terms, privacy and quotas, then obtain provider-specific approval.
+- [x] M12 · Review [free service terms, privacy and quotas](docs/CLOUD.md). Obtain approval for Supabase Free in Mumbai and sandbox-only Brevo verification. Keep the offline model.
+- [x] M12 · Verify restricted PostgreSQL, pgvector, Flyway and private PDF storage in the dedicated Supabase project.
+- [ ] M12 · Verify the Brevo Free account and active sender with three sandbox validations. Real sends remain disabled.
 - [ ] M13 · Authorized deployment and live journey verification.
 - [ ] M14 · Regression, operational runbooks and final delivery.
 

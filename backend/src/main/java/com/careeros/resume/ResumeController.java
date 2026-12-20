@@ -21,8 +21,9 @@ class ResumeController {
     @PostMapping(consumes=MediaType.MULTIPART_FORM_DATA_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
     ResumeView upload(Principal user, @RequestParam String name, @RequestParam(required=false) UUID seriesId,
-                @RequestParam(defaultValue="false") boolean makeDefault, @RequestPart MultipartFile file) {
-        return service.upload(owner(user),name,seriesId,makeDefault,file);
+                @RequestParam(defaultValue="false") boolean makeDefault, @RequestPart MultipartFile file,
+                     @RequestParam(defaultValue="false") boolean storageConsent) {
+        return service.upload(owner(user),name,seriesId,makeDefault,file,storageConsent);
     }
 
     @GetMapping

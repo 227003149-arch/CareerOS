@@ -7,7 +7,7 @@ import { useData, useAction } from '../context/Workspace'
 import { account, downloadResume, InputError } from '../services/account'
 import { date, pathFor } from '../utils/workspace'
 
-function Upload({doc,close}) {
+function Upload({doc,close,usage}) {
   const {run,busy,error}=useAction()
   const rename=doc.mode==='Rename'
   function save(event) {
@@ -27,9 +27,13 @@ function Upload({doc,close}) {
       {!rename && <>
         <label>PDF · up to 2 MiB and 25 pages<input required type="file" name="file" accept=".pdf,application/pdf"/></label>
         <label className="check"><input type="checkbox" name="makeDefault" value="true"/>Use as default</label>
+        {usage.data?.cloudStorage && <label className="check">
+          <input type="checkbox" name="storageConsent" value="true" required/>
+          I agree to store this PDF in private Supabase Storage in Mumbai. Use a sample document only.
+        </label>}
       </>}
       {error && <p role="alert">{error}</p>}
-      <button className="btn" disabled={busy}>Save résumé</button>
+      <button className="btn" disabled={busy || (!rename && !usage.data)}>Save résumé</button>
     </form>
   </Dialog>
 }
@@ -49,7 +53,7 @@ export default function Resumes() {
   const usage=useData('/resumes/usage')
   function close(){edit(null)}
   return <>
-    <Title title="Résumés" sub="Private local files · Use sample documents only.">
+    <Title title="Résumés" sub={usage.data?.cloudStorage ? 'Private Supabase storage · Use sample documents only.' : 'Private files · Use sample documents only.'}>
       <button className="btn" onClick={()=>edit({mode:'Upload résumé',seriesId})}><Plus/>Upload résumé</button>
     </Title>
     <Load query={usage}>{u=><div className="paper toolbar">
@@ -77,6 +81,6 @@ export default function Resumes() {
       {!result.items.length && <Empty>No résumés found.</Empty>}
       <Pager result={result} go={page=>write({...Object.fromEntries(params),page})}/>
     </>}</Load>
-    {doc && (doc.mode==='Local search'?<ResumeSearch doc={doc} close={close}/>:doc.mode==='View text'?<Extract id={doc.id} close={close}/>:<Upload doc={doc} close={close}/>)}
+    {doc && (doc.mode==='Local search'?<ResumeSearch doc={doc} close={close}/>:doc.mode==='View text'?<Extract id={doc.id} close={close}/>:<Upload doc={doc} close={close} usage={usage}/>)}
   </>
 }

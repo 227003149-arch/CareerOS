@@ -7,6 +7,8 @@ Start the dedicated development database, server and Vite as described in [READM
 3. From Account security request a change of address and use the email-*.code file. Sign in again after confirmation. For recovery use Forgot password and the reset-*.code file. If delivery is absent these operations return 503. An existing address cannot be claimed.
 4. Deletion requires the current password and browser confirmation. It permanently removes the account and cascades to the profile, sessions and token digests. Local inbox files are separate. Use a disposable account.
 
+The separate [Brevo sandbox check](CLOUD.md#email-sandbox) uses a fixed synthetic address. It never forwards registration requests or replaces the development outbox. Production registration, recovery and email changes fail closed until real delivery is authorized and configured.
+
 ## HTTP contract
 
 All paths below are relative to /api/v1. Send JSON. GET /auth/csrf establishes the CSRF cookie and returns token and localDelivery. Include that token in X-XSRF-TOKEN with the same browser cookies. Protected calls add Authorization with the Bearer access token. Example registration body is `{"fullName":"Example Candidate","email":"sample@example.invalid","password":"<unique test password>"}`. An accepted registration returns 202 without a token. Login returns `{"accessToken":"<short-lived JWT>"}` and sets the refresh cookie.
