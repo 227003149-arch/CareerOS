@@ -13,8 +13,8 @@
 - [x] M10 · [Non-root Compose services, pgvector and persistent storage](docs/DOCKER.md). Verified the synthetic application, session, résumé bytes and vector search across replacement of all three containers.
 - [x] M11 · [GitHub Actions workflow, release policy and local verification tools](docs/CI.md).
 - [x] M11 · Connect the authorized private GitHub repository and verify its visibility.
-- [ ] M11 · Confirm hosted checks for the reviewed main commit. See [verification evidence](REPORT.md).
-- [ ] M12 · Approved free services after terms, privacy and quota checks.
+- [x] M11 · Hosted regression, security, Compose builds and release verification passed on private main. See [verification evidence](REPORT.md#hosted-verification).
+- [ ] M12 · Next up — Review free service terms, privacy and quotas, then obtain provider-specific approval.
 - [ ] M13 · Authorized deployment and live journey verification.
 - [ ] M14 · Regression, operational runbooks and final delivery.
 
