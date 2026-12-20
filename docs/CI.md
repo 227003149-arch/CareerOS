@@ -6,13 +6,13 @@
 
 | Job | Required evidence |
 | --- | --- |
-| Regression and security | Full Git checkout, actionlint and release policy cases, verified scanner downloads, Gitleaks, Java 21 compilation and unit tests, npm ci, lint, Vitest, Vite build, native PostgreSQL integration, pgvector Testcontainers, Playwright, JaCoCo and offline OSV |
+| Regression and security | Full Git checkout, actionlint, release policy cases, offline Brevo safeguards, verified scanner downloads, Gitleaks, Java 21 compilation and unit tests, npm ci, lint, Vitest, Vite build, native PostgreSQL integration, pgvector Testcontainers, Playwright, JaCoCo and offline OSV |
 | Compose image builds | All regression gates passed, then successful builds of the three local runtime images and inspection of user, health, capabilities, roots and ports |
 | Verify release commit | Both jobs succeeded on a main push or manual main run. The tested, checked-out and current GitHub main commit IDs must match exactly. |
 
 The standard [Ubuntu 24.04 runner](https://github.com/actions/runner-images/blob/main/images/ubuntu/Ubuntu2404-Readme.md) supplies PowerShell, Maven, PostgreSQL binaries, Chrome and Docker. Actions select Temurin 21 and Node 24. The setup actions cache Maven and npm dependencies using the POM and lockfile. They do not cache the workspace, advisory snapshots, access tokens or generated reports. The frontend always installs from its lockfile. Docker uses the digest-pinned base images from the [Compose setup](DOCKER.md).
 
-The native tests start an isolated loopback SCRAM cluster with the runner's PostgreSQL binaries. Testcontainers exercises PostgreSQL 18 and pgvector with populated migration fixtures. The [test-only chat server](../backend/src/test/java/com/careeros/ai/ChatFixture.java) checks a one-run bearer credential and the chat request structure before returning controlled text. The browser exercises both coaching and grounded retrieval. No live model downloads, paid APIs, real email or live Jobicy requests are needed.
+The native tests start an isolated loopback SCRAM cluster with the runner's PostgreSQL binaries. Testcontainers exercises PostgreSQL 18 and pgvector with populated migration fixtures. The [test-only chat server](../backend/src/test/java/com/careeros/ai/ChatFixture.java) checks a one-run bearer credential and the chat request structure before returning controlled text. The browser exercises both coaching and grounded retrieval. The [Brevo policy tests](../scripts/test-brevo.ps1) replace the prompt and HTTP transport with synthetic responses and keep operator status files untouched. No live model downloads, paid APIs, real email or live Jobicy requests are needed.
 
 ## Reproduce on Windows
 

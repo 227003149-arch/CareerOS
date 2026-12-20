@@ -417,6 +417,18 @@ The owner approved Supabase Free in Mumbai for a new CareerOS project and synthe
 
 - `pwsh -NoProfile -File scripts/check-images.ps1` built the three images with anonymous Docker configuration. Non-root execution, restricted access and health probes passed for backend, frontend and database. No images were pushed. No test PostgreSQL containers, local inference processes or test listeners remained.
 
-## Remaining work
+## Brevo provider verification
 
-Supabase and the offline AI checks passed. Brevo Free eligibility, sender verification and the three provider sandbox acknowledgements are pending private input. Complete the masked operator check in [the cloud guide](docs/CLOUD.md) and record the outcome before closing M12. Revoke temporary setup credentials via the respective dashboards. The application has no live mail credentials. Cloud generation, real messages, imports of personal data, hosting, remote Git operations and paid services remain outside this scope.
+The first check stopped during authentication. The owner confirmed revocation of the previous key. The replacement was entered privately into the operator prompt. The credential was used only for this check and was never saved by CareerOS. The account endpoint confirmed Free eligibility and the sender lookup returned an active sender. Running `pwsh -NoProfile -File scripts/check-brevo.ps1` produced three successful [sandbox acknowledgements](https://developers.brevo.com/docs/using-sandbox-mode), one each for account verification, password reset and address confirmation. Each request used the drop header and a synthetic address under example.invalid. All returned HTTP 201 and a message ID. No real messages or codes were sent. This checks request acceptance only. The app has no live email transport or stored Brevo credentials.
+
+Added bounded manual authentication retries and sanitized stage and HTTP status reporting. The [eight offline cases](scripts/test-brevo.ps1) cover cancellation, repeated authentication denial, retry recovery, paid plans, mixed plans, inactive senders, missing acknowledgements and success. Reran the local simulation and verified that neither it nor the offline cases modified the provider status file. The first inline CI wrapper check inherited a failure exit code from an expected rejection. Added explicit exit assertions and verified that `scripts/test-ci.ps1` now returns zero after workflow lint, scanner count checks, 18 release policy cases and all eight email checks.
+
+## Final M12 verification
+
+The new clean Java 21 build passed all 31 unit tests. Repeated `scripts/cloud/verify.ps1` with the freshly compiled probe. The verified TLS session, restricted schema, pgvector, all ten migrations, loopback production health, access controls, synthetic private PDF comparison, anonymous denial and fixture cleanup passed again.
+
+The final `pwsh -NoProfile -File scripts/regression.ps1` run passed all gates. It completed 65 Java tests, 65 UI tests and 11 Edge journeys, including the nested pgvector test with the offline model. The isolated schema migrated from empty to V10 and a second pass applied nothing. The mobile and desktop Settings layouts remained readable. Coverage matched the figures above. OSV found no matching advisories in the snapshots for 181 Maven and 341 npm versions. Repeated `scripts/check-images.ps1` and confirmed the three non-root images and their restricted configurations. No temporary test listeners, model processes, pgvector test containers or private setup prompts remained. The final review covered staged changes, personal data patterns, Gitleaks, PowerShell parsing and local documentation links.
+
+## M12 outcome
+
+Complete within the approved scope of Supabase Free, offline AI and Brevo sandbox validation. No real email was sent, no paid service was activated and no new remote Git operation or application deployment was performed. Revoke temporary setup credentials in their respective dashboards after use. The next milestone requires separate hosting authorization and a review of current free limits. Live email delivery requires its own approval, implementation and testing.

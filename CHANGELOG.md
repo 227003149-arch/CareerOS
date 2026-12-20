@@ -4,6 +4,7 @@
 
 - Added a [cloud profile](docs/CLOUD.md) for restricted Supabase PostgreSQL and private PDF storage. Added a cloud-only V10 migration for the shared read budget. Local and Compose profiles retain their migration paths.
 - Added per-upload cloud consent, private storage limits, rollback and cleanup checks, cloud probes and a sandbox-only Brevo check. Kept AI generation on the offline model.
+- Verified the Brevo Free sender and three sandbox requests. Added masked authentication retries, redacted status reporting and eight offline policy tests. No real mail transport is enabled.
 - Raised regression completeness minimums to 65 Java tests and 65 frontend tests.
 
 ## 0.11.0 · 2026-12-20

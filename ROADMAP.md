@@ -16,8 +16,8 @@
 - [x] M11 · Hosted regression, security, Compose builds and release verification passed on private main. See [verification evidence](REPORT.md#hosted-verification).
 - [x] M12 · Review [free service terms, privacy and quotas](docs/CLOUD.md). Obtain approval for Supabase Free in Mumbai and sandbox-only Brevo verification. Keep the offline model.
 - [x] M12 · Verify restricted PostgreSQL, pgvector, Flyway and private PDF storage in the dedicated Supabase project.
-- [ ] M12 · Verify the Brevo Free account and active sender with three sandbox validations. Real sends remain disabled.
-- [ ] M13 · Authorized deployment and live journey verification.
+- [x] M12 · Confirmed Brevo Free and an active sender. All three [sandbox validations](docs/CLOUD.md#email-sandbox) passed. Real delivery remains disabled.
+- [ ] M13 · Obtain separate hosting approval, review Free limits, deploy and verify live journeys.
 - [ ] M14 · Regression, operational runbooks and final delivery.
 
 The approved anonymous Jobicy feed refreshes only on request. Future improvements include automated restore drills and measured search indexing once representative data is available.

@@ -72,3 +72,6 @@ foreach ($override in $invalid) {
     if (!$blocked) { throw 'Release policy allowed an ineligible run' }
 }
 Write-Output "Release policy passed 2 positive and $($invalid.Count) negative cases."
+
+# Keep the operator's HTTP and input prompts mocked in CI.
+& "$PSScriptRoot/test-brevo.ps1"
