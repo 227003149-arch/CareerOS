@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.13.0 · 2026-12-20
+
+- Added personal demo mode with sign-in for test accounts, unavailable email workflows and cold-start guidance. The Docker health check follows the runtime port.
+- Added CI verification of the static bundle, same-origin Vercel routing, guarded deployment scripts and a synthetic verification harness. See [the deployment record](REPORT.md) for provider status.
+
 ## 0.12.0 · 2026-12-20
 
 - Added a [cloud profile](docs/CLOUD.md) for restricted Supabase PostgreSQL and private PDF storage. Added a cloud-only V10 migration for the shared read budget. Local and Compose profiles retain their migration paths.

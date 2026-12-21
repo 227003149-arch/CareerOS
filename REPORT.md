@@ -433,8 +433,38 @@ The final `pwsh -NoProfile -File scripts/regression.ps1` run passed all gates. I
 
 Complete within the approved scope of Supabase Free, offline AI and Brevo sandbox validation. No real email was sent, no paid service was activated and no new remote Git operation or application deployment was performed. Revoke temporary setup credentials in their respective dashboards after use. The next milestone requires separate hosting authorization and a review of current free limits. Live email delivery requires its own approval, implementation and testing.
 
-# Milestone 13 · Personal demo deployment · 20 December 2026
+# Milestone 13 · Personal demo deployment · 20–21 December 2026
+
+**Complete for the authorized personal demo.** The [frontend](https://careeros-d6a1554b86.vercel.app), [system status](https://careeros-d6a1554b86.vercel.app/status) and [backend health](https://careeros-api-bwsk.onrender.com/actuator/health) were verified on 21 December. Both hosts use the application revision `36ffefc`. The verification record and operator scripts follow that deployment.
 
 The owner authorized reviewed private GitHub pushes and CI with paid usage blocked, one Render Free Docker web service in Singapore with no payment method, Vercel Hobby for personal non-commercial use, and synthetic checks against the dedicated Supabase project. No live mail, billing change or external generation is included.
 
-The private repository and base commit matched the local tracking branch. The first release candidate adds Vite demo mode, a longer wake-up window, a port-aware Docker probe and static packaging for same-origin routing. Ran frontend lint, all 65 UI tests, the Vite demo build, package validation, a rejected off-domain API destination and the local workflow checks. These passed. Deployment remains conditional on hosted CI for the exact release commit and successful live verification.
+The private repository and base commit matched the local tracking branch. The first release candidate adds Vite demo mode, a longer wake-up window, a port-aware Docker probe and static packaging for same-origin routing. Ran frontend lint, all 65 UI tests, the Vite demo build, package validation, a rejected off-domain API destination and the local workflow checks. These passed.
+
+## Hosted CI and deployment preparation
+
+Pushed only the approved private main branch through commit `36ffefc`. GitHub Actions run `50625761173` passed Regression and security, Compose image builds and Verify release commit. The regression reported 65 Java tests, 65 frontend tests and 11 browser journeys including the vector journey nested in Java. Java lines and branches reached 96.96% and 82.60%. UI lines and branches reached 91.10% and 82.15%. OSV checked 181 Maven and 341 npm package versions without a matching advisory. No release tags, images, credentials or provider tokens were published.
+
+The operator gate matched current private main. `pwsh -NoProfile -File scripts/cloud/test-release.ps1` passed ten offline decisions including stale main, wrong SHA, public visibility, missing or unsuccessful jobs and ineligible events. `pwsh -NoProfile -File scripts/cloud/verify-live.ps1 -CompileOnly` compiled the Java operator probe and checked the browser module. A local Edge session against Vite preview opened the home, login, registration and recovery routes at 375 and 1360 pixels without overflow. Login inputs were present and email-dependent forms were absent. Reviewed the mobile home page and desktop sign-in screen visually. These checks are independent of the live provider checks.
+
+The local `mvn -B -ntp -o -f backend/pom.xml verify` run passed all 31 unit tests on 0.13.0. Started `scripts/cloud/verify.ps1` with the Render JVM flags, including the 220 MiB maximum heap and one active JVM processor. The local server passed the Supabase TLS, schema, pgvector, migration, health, access control, private document round trip, anonymous denial and fixture cleanup checks. This exercise does not simulate Render networking, enforced memory limits or cold starts.
+
+## Render provisioning and recovery
+
+The creation API rejected the private repository URL with HTTP 400, including the HTTPS clone form. The owner approved the dashboard Git Provider picker. Replaced automatic provisioning with a configuration-only path. When two matching services became visible, the operator stopped until the owner selected one by its dashboard link. The selected service passed the owner, repository, branch, Free plan, Singapore region, Docker paths, manual deployment and health path checks. The other service was left untouched.
+
+The configuration check found an unexpected variable. Paused at the owner's request, then confirmed the identified `career` variable is unused by the application and Dockerfile. Preserved it while adding the trusted database CA and ten settings individually. Ran `pwsh -NoProfile -File scripts/cloud/render.ps1` with private input and monitored the deployment of the verified commit.
+
+Reran the release tests with 10 GitHub and 17 Render decisions, including rejection of paid compute, disks, the wrong repository and invalid Docker paths. Simulated two-service selection, settings preservation, a pinned deployment and Vercel static publication with mocked provider responses. The staged and working tree secret checks, history scan, local documentation links and PowerShell syntax checks passed.
+
+## Render live verification
+
+Render reported the deployment of `36ffefcb5ac3b297da3aa7345bd615688207752e` live on Free compute in Singapore. HTTPS requests to the [health endpoint](https://careeros-api-bwsk.onrender.com/actuator/health) returned HTTP 200. PowerShell's initial web response contained bytes, so the JSON check was repeated with `Invoke-RestMethod` and confirmed `UP`. Unauthenticated requests to `/api/v1/me`, `/v3/api-docs` and `/actuator/env` all returned 401. The CSRF endpoint returned 200 with development delivery disabled. The demo build and static allowlist check passed. Adjusted the live harness to handle the logout controller's empty response before checking that access is denied.
+
+## Vercel Hobby and live journey
+
+Ran `pwsh -NoProfile -File scripts/cloud/vercel.ps1`. It confirmed Render health, ran `npm.cmd --prefix frontend run build -- --mode demo`, checked Vercel Hobby and private main, and uploaded only the allowlisted bundle and routing configuration. The public home, login route, CSRF endpoint and health proxy returned 200. The protected profile returned 401.
+
+Ran `pwsh -NoProfile -File scripts/cloud/verify-live.ps1` successfully against both public origins. The entry scripts and styles matched the local release byte for byte. Direct and proxied health, anonymous restrictions, cross-origin denial, CSRF rejection, login, secure refresh cookie, role restrictions, storage consent, application persistence, PDF bytes and local vector search passed. Edge confirmed the status page, sign-in, deep linking, refresh, search and logout. Inspected both 375 and 1360 pixel screenshots. Results and controls fit without horizontal overflow. The probe removed its temporary user and confirmed its PDF deletion queue drained.
+
+Only synthetic data was used. No real email, cloud generation, trial, upgrade or paid service was activated. Registration and recovery are unavailable. No persistent demo login was created. An idle backend can delay the first request. Revoke temporary host tokens in the provider dashboards, leaving runtime database and Storage credentials in place. Review the second Render match separately. Milestone 14 covers the operational handoff.

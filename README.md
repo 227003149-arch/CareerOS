@@ -87,3 +87,11 @@ See the [cloud setup and verification guide](docs/CLOUD.md) for Supabase Free in
 ## Delivery boundaries
 
 Native and Compose execution are local. Provider deployment, public visibility and project licensing require separate approval. Jobicy is the only external job provider. Before deployment, verify provider terms and approval, provision TLS and secrets, route the SPA and API through a trusted origin, run migrations and gated CI, then check health and ownership in staging. See [architecture](ARCHITECTURE.md), [security](SECURITY.md) and [verification history](REPORT.md).
+
+## Personal demo
+
+[Open the personal demo](https://careeros-d6a1554b86.vercel.app) · [System status](https://careeros-d6a1554b86.vercel.app/status) · [API health](https://careeros-api-bwsk.onrender.com/actuator/health)
+
+Only the landing, status and sign-in pages are intended for anonymous visitors. The synthetic verification account has been removed. Allow time for the backend to wake after inactivity.
+
+See [deployment and live checks](docs/DEPLOYMENT.md) and [the verification record](REPORT.md) for provider status. The demo build uses sample data and test accounts only. Public registration and password recovery require separate approval for real email. Development and Compose builds keep their private development inbox.

@@ -93,3 +93,10 @@ Start at backend/pom.xml and compare its managed versions with the generated inv
 2. Compare the restricted role in [bootstrap.sql](../scripts/cloud/bootstrap.sql) with the application requirements. Explain why a session pooler and TLS hostname checks matter during migrations.
 3. Read [the isolated database scenario](../backend/src/test/java/com/careeros/resume/CloudSchemaScenario.java). Trace a failed deletion and the next retry. Explain how a lost response after a successful upload can still leave an orphan.
 4. Run `pwsh -NoProfile -File scripts/check-brevo.ps1 -Simulate`. Run `pwsh -NoProfile -File scripts/test-brevo.ps1` and inspect how a rejected key or a paid plan stops the check. Compare a local simulation, provider sandbox acceptance and actual inbox delivery. Which checks can run without an account?
+
+## M13 · Trace a hosted request
+
+1. Follow the [demo packaging script](../scripts/cloud/site.ps1) from the Vite build to the public browser. Explain why the UI needs no Supabase key.
+2. Trace a signed-in request through the same-origin API rewrite, CSRF cookie, access token and private database schema. Compare a browser preflight from an unrelated site with a same-origin request.
+3. Read the [deployment procedure](DEPLOYMENT.md). Explain what the release gate verifies, why the live SHA is checked again and how an idle service affects the first request.
+4. Follow the [synthetic journey](../scripts/cloud/journey.mjs) and [cleanup](../scripts/cloud/DeploymentProbe.java). Which steps verify actual stored bytes, database persistence and authorization?

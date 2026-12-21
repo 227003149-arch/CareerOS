@@ -31,9 +31,9 @@ Inspect the failing step first. Local logs are ignored under backend and backend
 
 ## Release handoff
 
-[The release policy](../scripts/release-gate.ps1) rejects pull requests, non-main refs, skipped or failed jobs, absent results and outdated revisions. Its only successful output is the verified commit ID. The main check resolves the current branch head using a read-only GitHub token in a separate job. The token is scoped to the API lookup step. No provider is connected and no deployment credentials are present.
+[The release policy](../scripts/release-gate.ps1) rejects pull requests, non-main refs, skipped or failed jobs, absent results and outdated revisions. Its only successful output is the verified commit ID. The main check resolves the current branch head using a read-only GitHub token in a separate job. The token is scoped to the API lookup step. The workflow contains no deployment credentials.
 
-When a provider is approved, disable automatic deployment on push. Add the deploy job in the same workflow with `needs: release`. Require success and a nonempty `needs.release.outputs.verified_sha`. Recheck main immediately before deploying and pin the deployment to that exact revision. A webhook that blindly deploys the newest branch tip is unsuitable. Use a provider-side secret manager or approved GitHub environment secrets, never a frontend variable. Keep pull requests away from deployment credentials. Verify health and authenticated user journeys after rollout.
+The [operator gate](../scripts/cloud/release.ps1) looks up the latest CI run for the checked-out main SHA. It requires the expected event, three successful jobs, a private repository and the current remote main SHA. Keep Render automatic deployments disabled and Vercel disconnected from Git. Recheck the live commit and published alias before accepting the release. A webhook that blindly deploys the newest branch tip is unsuitable. Use a provider-side secret manager or approved GitHub environment secrets, never a frontend variable. Keep pull requests away from deployment credentials. Verify health and authenticated user journeys after rollout.
 
 ## Access and cost controls
 

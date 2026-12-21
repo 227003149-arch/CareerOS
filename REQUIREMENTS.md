@@ -2,6 +2,10 @@
 
 Acceptance tests and delivery boundaries are in docs/ACCEPTANCE.md. This specification covers both releases. See ROADMAP.md for current delivery status.
 
+### M13 scope
+
+Deploy the private repository's verified main revision as a personal, non-commercial demo. Use one Render Free Docker service in Singapore with the existing Supabase Free database and private Storage, and publish only the built SPA and same-origin routing configuration to Vercel Hobby. No payment method, paid fallback, trial, external AI generation or email delivery. Verify the actual HTTPS endpoints, login with synthetic credentials, protected job and document workflows, server-local embeddings and cleanup. Keep secrets outside Git and frontend artifacts.
+
 ### M12 scope
 
 Prepare Supabase Free in Mumbai, restricted PostgreSQL over verified TLS, pgvector, Flyway and private résumé storage with per-upload consent. Keep generation on the approved offline model. Brevo may validate only simulated transactional messages. Never send a real message, publish an app or activate billing. Distinguish local evidence from [provider verification](docs/CLOUD.md).

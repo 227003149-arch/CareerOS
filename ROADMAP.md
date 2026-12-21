@@ -17,7 +17,9 @@
 - [x] M12 · Review [free service terms, privacy and quotas](docs/CLOUD.md). Obtain approval for Supabase Free in Mumbai and sandbox-only Brevo verification. Keep the offline model.
 - [x] M12 · Verify restricted PostgreSQL, pgvector, Flyway and private PDF storage in the dedicated Supabase project.
 - [x] M12 · Confirmed Brevo Free and an active sender. All three [sandbox validations](docs/CLOUD.md#email-sandbox) passed. Real delivery remains disabled.
-- [ ] M13 · Obtain separate hosting approval, review Free limits, deploy and verify live journeys.
+- [x] M13 · Confirm personal demo authorization, review free terms and verify private main through GitHub Actions.
+- [x] M13 · Deploy the backend to Render Free and verify HTTPS health and anonymous restrictions.
+- [x] M13 · Publish the Vercel Hobby frontend and verify [the live journeys](docs/DEPLOYMENT.md) and synthetic cleanup.
 - [ ] M14 · Regression, operational runbooks and final delivery.
 
 The approved anonymous Jobicy feed refreshes only on request. Future improvements include automated restore drills and measured search indexing once representative data is available.

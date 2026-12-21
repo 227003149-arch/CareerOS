@@ -67,7 +67,7 @@ AiPolicy uses a short transaction and owner lock to count and reserve attempts. 
 
 ## Delivery design
 
-The planned deployment routes a Vite build through a static host with SPA fallback and API forwarding to Spring. Hosting requires separate approval. A sleeping service can delay reminders. Queue idempotent work and reconcile missed deadlines on wake. Separate production secrets, require CI before promotion and retain the prior app build with backward-compatible migrations.
+The [personal demo](docs/DEPLOYMENT.md) uses a Vite build on Vercel Hobby with SPA fallback and same-origin forwarding to Spring on Render Free. A demo build omits registration and email-dependent forms. The backend independently enforces the mail restriction. A sleeping service can delay reminders. Queue idempotent work and reconcile missed deadlines on wake. Separate production secrets, require CI before promotion and retain the prior app build with backward-compatible migrations.
 
 ## M12 service boundaries
 
@@ -111,4 +111,4 @@ On first initialization PostgreSQL creates the vector extension and a login for 
 
 [CareerOS CI](.github/workflows/ci.yml) uses disposable standard Linux runners. A full checkout supports the history scan. Maven and npm caches are keyed by the corresponding dependency manifests. The same PowerShell entry points drive local and hosted tests. The test source tree supplies an authenticated loopback chat fixture. The deployed API does not include that class. Vector retrieval still uses a real PostgreSQL container.
 
-A successful regression permits the image build job. A separate main-only job checks the live ref against the revision tested and checked out for this run. Its verified SHA is the [handoff to a future deployment job](docs/CI.md#release-handoff). No deployment provider is connected. Pull requests receive no release output.
+A successful regression permits the image build job. A separate main-only job checks the live ref against the revision tested and checked out for this run. The [manual deployment gate](docs/CI.md#release-handoff) verifies all three hosted jobs and the private main SHA again before publishing. Provider credentials remain outside Actions. Pull requests receive no release output.

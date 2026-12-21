@@ -84,3 +84,9 @@ Use the [operator guide](docs/CLOUD.md) for the dedicated Free project. Protect 
 The database role has schema creation privileges within careeros for migrations and cannot administer the server. Keep the schema inaccessible to client roles. Storage uses a project-wide server key with elevated privileges. Application-side ownership checks, private bucket settings, configured size and MIME limits, restricted HTTPS destinations, no redirects, transfer budgets and integrity checking all matter. A bucket must stay private even during maintenance. Do not rely on UUID secrecy.
 
 For this phase use synthetic data only. Consent for private PDF storage is separate from AI processing. Retain the local-only model boundary and sandbox-only email checks. Require separate approval before live delivery, cloud data imports, public exposure or changes to billing.
+
+## Hosted personal demo
+
+Keep the scope limited to sample data. Use the [operator release procedure](docs/DEPLOYMENT.md) and verify provider names, ownership and plan eligibility privately. Render must have access to just the private application repository. Treat its environment and builds as privileged because the Storage key bypasses RLS. Never point a preview, fork or unverified revision at those settings. Publish only approved static assets to Vercel. Keep request logs, URL parameters and full provider error payloads out of reports.
+
+Never paste tokens in chat. Use short-lived, workspace-scoped credentials in the private operator windows, revoke them after the checks and protect the local Windows user. Email-dependent flows remain blocked. Test-only account creation requires explicit authorization for synthetic data. Use a fresh random identity per check, verify deletion and investigate interrupted checks before rerunning.
